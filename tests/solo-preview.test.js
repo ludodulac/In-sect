@@ -79,6 +79,9 @@ test('browser preview: local resources only, tutorial, play and resumable turn',
     const hint=drill.getByRole('button',{name:/C4 : destination/});
     assert.equal(await hint.count(),1);
     assert.ok((await hint.boundingBox()).height>=44);
+    const restart=await page.getByRole('button',{name:'Recommencer'}).boundingBox();
+    const dlg=await page.locator('#modal-solo-drill .modal-box').boundingBox();
+    assert.ok(restart.y+restart.height<=dlg.y+dlg.height);
     if(process.env.INSECT_SCREENSHOT_DIR)
       await page.screenshot({path:process.env.INSECT_SCREENSHOT_DIR+'/IN-SECT-exercice.png'});
     await hint.tap();
