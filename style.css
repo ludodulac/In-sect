@@ -635,3 +635,42 @@ body{color:var(--text);font-family:'Exo 2',sans-serif;touch-action:manipulation;
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
+
+/* Opt-in research preview: keep the original menu and multiplayer intact. */
+.solo-preview-panel, .solo-preview-play { display:none; }
+[data-insect-profile="solo-preview"] :is(.menu-status-bar,.standard-play,.bnav-feedback,.bnav-tuto) { display:none; }
+[data-insect-profile="solo-preview"] #s-menu {
+  overflow-y:auto;
+  padding:calc(var(--safe-top) + 10px) 14px calc(var(--safe-bot) + 14px);
+  justify-content:flex-start;
+  gap:10px;
+}
+[data-insect-profile="solo-preview"] .solo-preview-panel {
+  width:100%;
+  max-width:400px;
+  display:grid;
+  gap:6px;
+  flex-shrink:0;
+}
+.solo-preview-panel p { color:var(--text); font-size:.78rem; }
+.solo-preview-panel .btn-resume { margin:0; font-size:.98rem; letter-spacing:0; }
+.solo-learn {
+  color:var(--text);
+  background:var(--panel);
+  border:1px solid #62569c;
+  border-radius:var(--r);
+  min-height:44px;
+  padding:8px;
+  font:700 .94rem system-ui,sans-serif;
+  cursor:pointer;
+}
+[data-insect-profile="solo-preview"] .solo-preview-play { display:block; font-size:1.04rem; letter-spacing:0; }
+[data-insect-profile="solo-preview"] #s-menu button { min-height:44px; }
+[data-insect-profile="solo-preview"] #s-menu button:focus-visible { outline:2px solid #eee6ff; outline-offset:3px; }
+@media (max-height:700px) {
+  [data-insect-profile="solo-preview"] #s-menu .mode-preview { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  [data-insect-profile="solo-preview"] #c-ambient { display:none; }
+  [data-insect-profile="solo-preview"] .screen { transition:none; }
+}

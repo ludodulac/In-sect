@@ -9,9 +9,11 @@
    [NAV] — Navigation entre écrans et modals
    ═══════════════════════════════════════════ */
 function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
-  const el = document.getElementById('s-' + id);
-  if (el) el.classList.remove('hidden');
+  const active = document.getElementById('s-' + id);
+  document.querySelectorAll('.screen').forEach(screen => {
+    screen.classList.toggle('hidden', screen !== active);
+    if (window.INSECT_SOLO_PREVIEW) screen.inert = screen !== active;
+  });
 }
 function showModal(id) { document.getElementById('modal-' + id).classList.remove('hidden'); }
 function hideModal(id) { document.getElementById('modal-' + id).classList.add('hidden'); }
@@ -37,6 +39,18 @@ function sendFeedback() {
   const body    = encodeURIComponent(parts || "Bonjour, voici mon avis sur IN-SECT…");
   window.location.href = `mailto:ludodulac@gmail.com?subject=${subject}&body=${body}`;
   hideModal('feedback');
+}
+
+function openSoloPreview() {
+  showScreen('menu');
+  selMode(1); selCol('yellow'); selAI(1);
+  updateStatusBar();
+}
+
+function startPreviewGame() {
+  if (!window.INSECT_SOLO_PREVIEW) return;
+  if (hasSave() && !window.confirm('Une partie est sauvegardée. La remplacer par une nouvelle ?')) return;
+  tryStartGame();
 }
 
 function resumeGame() {

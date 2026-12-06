@@ -109,7 +109,7 @@ function loadScriptOnce(id, src) {
 }
 
 async function loadMultiplayerClient() {
-  if (document.getElementById('insect-mp-config')) return;
+  if (window.INSECT_SOLO_PREVIEW || document.getElementById('insect-mp-config')) return;
   try {
     await loadScriptOnce('insect-mp-config', 'js/09-multiplayer-config.js');
     await loadScriptOnce('insect-mp-runtime', 'js/09-multiplayer-runtime.js');
@@ -134,8 +134,12 @@ document.addEventListener('DOMContentLoaded', () => {
   FX.init();
   initBGM();
   preloadPieceSprites();
-  installAnalyticsHooks();
-  loadMultiplayerClient();
+  if (window.INSECT_SOLO_PREVIEW) {
+    openSoloPreview();
+  } else {
+    installAnalyticsHooks();
+    loadMultiplayerClient();
+  }
   gaTrack('app_loaded', { standalone: window.matchMedia && window.matchMedia('(display-mode: standalone)').matches, language: navigator.language || undefined });
 
   document.addEventListener('visibilitychange', () => {

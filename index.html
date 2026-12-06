@@ -1,16 +1,26 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-WPT2KZEMBH"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-WPT2KZEMBH');
-</script>
   <meta charset="UTF-8">
+  <script>
+    window.INSECT_SOLO_PREVIEW = new URLSearchParams(location.search).get('mode') === 'solo-preview';
+    if (window.INSECT_SOLO_PREVIEW) {
+      document.documentElement.dataset.insectProfile = 'solo-preview';
+    } else {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', 'G-WPT2KZEMBH');
+      const analytics = document.createElement('script');
+      analytics.async = true;
+      analytics.src = 'https://www.googletagmanager.com/gtag/js?id=G-WPT2KZEMBH';
+      document.head.appendChild(analytics);
+      const fonts = document.createElement('link');
+      fonts.rel = 'stylesheet';
+      fonts.href = 'https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Exo+2:ital,wght@0,400;0,600;0,700;0,900;1,400&display=swap';
+      document.head.appendChild(fonts);
+    }
+  </script>
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -34,7 +44,6 @@
   <meta name="twitter:description" content="4 colonies en guerre. 1 seule survivra.">
   <meta name="twitter:image" content="images_insecte.webp">
 
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Exo+2:ital,wght@0,400;0,600;0,700;0,900;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="tuto.css">
 </head>
@@ -103,6 +112,12 @@
     <div class="status-badge free" id="status-badge" onclick="doShare()" style="cursor:pointer">🆓 Gratuit</div>
   </div>
 
+  <section class="solo-preview-panel" aria-label="Accès rapide au jeu solo">
+    <p>APERÇU SOLO · Contre l’ordinateur, sans compte.</p>
+    <button class="btn-resume" id="btn-resume" style="display:none" type="button" onclick="resumeGame()">Reprendre la partie</button>
+    <button class="solo-learn" type="button" onclick="openTuto()">Apprendre à jouer</button>
+  </section>
+
   <!-- Miniature animée du plateau selon le mode sélectionné -->
   <div class="mode-preview" id="mode-preview"></div>
 
@@ -145,7 +160,8 @@
       <button class="ailbtn"     id="ailbtn-3" onclick="selAI(3)"><span class="aln">Expert</span></button>
     </div>
 
-    <button class="btn-play" onclick="tryStartGame()">⚔️ JOUER</button>
+    <button class="btn-play standard-play" onclick="tryStartGame()">⚔️ JOUER</button>
+    <button class="btn-play solo-preview-play" type="button" onclick="startPreviewGame()">Nouvelle partie</button>
 
   </div>
 
@@ -437,6 +453,7 @@
 <script src="js/02-audio-fx.js"></script>
 <script src="js/03-nav-menu.js"></script>
 <script src="js/04-board.js"></script>
+<script src="js/rules-engine.js"></script>
 <script src="js/05-rules.js"></script>
 <script src="js/06-ai.js"></script>
 <script src="js/07-powers.js"></script>
