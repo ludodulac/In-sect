@@ -13,7 +13,10 @@ function initBGM() {
   _bgm.volume = 0.45;
   _bgm.preload = 'auto';
 }
-function playBGM() { if (_bgm && !_muted && _bgm.paused) _bgm.play().catch(()=>{}); }
+function playBGM() {
+  if (!_bgm && window.INSECT_SOLO_PREVIEW && !_muted) initBGM();
+  if (_bgm && !_muted && _bgm.paused) _bgm.play().catch(()=>{});
+}
 function stopBGM() { if (_bgm && !_bgm.paused) _bgm.pause(); }
 
 function preloadPieceSprites() {
@@ -130,9 +133,9 @@ function isOnlineSession() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  initAmbientParticles();
+  if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) initAmbientParticles();
   FX.init();
-  initBGM();
+  if (!window.INSECT_SOLO_PREVIEW) initBGM();
   preloadPieceSprites();
   if (window.INSECT_SOLO_PREVIEW) {
     openSoloPreview();
@@ -144,8 +147,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && G && !G.over) {
-      // Une partie online se restaure depuis Supabase : ne jamais l'écraser avec la sauvegarde solo locale.
-      if (!isOnlineSession()) saveGame();
       gaTrack('game_backgrounded', { turns_played: _gameTurns, pieces_captured: _gameCaps });
     }
     if (document.visibilityState === 'visible') {
@@ -154,9 +155,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isGameScreen && G && !G.over) { buildBoard(); renderBoard(); renderPlayers(); updateTurnUI(); }
     }
   });
-  window.addEventListener('beforeunload', () => { if (G && !G.over && !isOnlineSession()) saveGame(); });
-  window.addEventListener('pagehide', () => { if (G && !G.over && !isOnlineSession()) saveGame(); });
-  setInterval(() => { if (G && !G.over && !isOnlineSession()) saveGame(); }, 15000);
   window.addEventListener('pageshow', (e) => { if (e.persisted && G && !G.over) { buildBoard(); renderBoard(); renderPlayers(); updateTurnUI(); } });
   setTimeout(() => { const btn = document.getElementById('splash-enter-btn'); if (btn) btn.style.animation = 'splashBtnPulse 1.5s ease-in-out infinite'; }, 1800);
 });

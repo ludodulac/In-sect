@@ -116,6 +116,7 @@
     <p>APERÇU SOLO · Contre l’ordinateur, sans compte.</p>
     <button class="btn-resume" id="btn-resume" style="display:none" type="button" onclick="resumeGame()">Reprendre la partie</button>
     <button class="solo-learn" type="button" onclick="openTuto()">Apprendre à jouer</button>
+    <button class="solo-learn" type="button" onclick="openSoloDrill()">Essayer un coup</button>
   </section>
 
   <!-- Miniature animée du plateau selon le mode sélectionné -->
@@ -299,10 +300,10 @@
       <div class="rule-section">
         <div class="rule-stitle">Les Pièces &amp; leurs déplacements</div>
         <p class="rule-text">Toutes les pièces se déplacent <b>comme une Dame aux échecs</b> (orthogonal + diagonal, distance libre), <b>sauf les Fourmis Soldates</b>, limitées à <b>2 cases maximum</b>.</p>
-        <div class="rpiece"><span class="rpsym"><img src="reine_guepe_512.webp" class="insect-icon" alt="Reine Guêpe"></span><div><b>Reine Guêpe — Pièce Maîtresse</b> — Tue une pièce adverse en se déplaçant sur sa case. La dépouille est posée sur <b>n'importe quelle case vide</b> choisie par le joueur. Sa mort entraîne <b>l'effondrement immédiat</b> de toute la colonie.</div></div>
-        <div class="rpiece"><span class="rpsym"><img src="araignee_512.webp" class="insect-icon" alt="Araignée"></span><div><b>Araignée Assassine</b> — Tue une pièce en se déplaçant sur elle, puis <b>retourne immédiatement à sa case de départ</b>. La dépouille reste sur la case de la cible.</div></div>
+        <div class="rpiece"><span class="rpsym"><img src="reine_guepe_512.webp" class="insect-icon" alt="Reine Guêpe"></span><div><b>Reine Guêpe — Pièce Maîtresse</b> — Tue une pièce adverse en se déplaçant sur sa case. Pour une capture ordinaire, posez la dépouille sur une <b>case vide hors du Nid</b>. Sa mort entraîne <b>l'effondrement immédiat</b> de toute la colonie.</div></div>
+        <div class="rpiece"><span class="rpsym"><img src="araignee_512.webp" class="insect-icon" alt="Araignée"></span><div><b>Araignée Assassine</b> — Tue une pièce ennemie et <b>prend sa place</b>. La dépouille est déposée sur la <b>case de départ de l’Araignée</b>.</div></div>
         <div class="rpiece"><span class="rpsym"><img src="mouche_512.webp" class="insect-icon" alt="Mouche"></span><div><b>Mouche Journaliste</b> — Se pose sur une <b>case vide</b>, puis <b>choisit</b> d'attaquer soit les 4 cases orthogonales ↑↓←→, soit les 4 cases diagonales ↗↘↙↖. Toutes les pièces ennemies de la direction choisie sont <b>tuées simultanément</b>.</div></div>
-        <div class="rpiece"><span class="rpsym"><img src="scarabee_512.webp" class="insect-icon" alt="Scarabée"></span><div><b>Scarabée Déplaceur de Dépouilles</b> — Déplace une dépouille 💀 dans sa <b>ligne de vision directe</b> vers <b>n'importe quelle case libre</b>. ⚠️ VITAL : sans lui, la Reine peut être prise au piège des dépouilles !</div></div>
+        <div class="rpiece"><span class="rpsym"><img src="scarabee_512.webp" class="insect-icon" alt="Scarabée"></span><div><b>Scarabée Déplaceur de Dépouilles</b> — Déplace une dépouille 💀 dans sa <b>ligne de vision directe</b> vers une <b>case libre hors du Nid</b>. ⚠️ VITAL : sans lui, la Reine peut être prise au piège des dépouilles !</div></div>
         <div class="rpiece"><span class="rpsym"><img src="coccinelle_512.webp" class="insect-icon" alt="Coccinelle"></span><div><b>Coccinelle Déplaceuse de Vivants</b> — Se pose sur une pièce ennemie vivante et la transporte vers <b>n'importe quelle case vide</b>. Elle <b>ne tue pas</b>, elle déplace uniquement.</div></div>
         <div class="rpiece"><span class="rpsym"><img src="fourmi_512.webp" class="insect-icon" alt="Fourmi"></span><div><b>Fourmis Soldates (×4)</b> — Portée max <b>2 cases</b>. Attaquent en se déplaçant sur leur cible. Quand elles tuent, <b>vous choisissez où repositionner la dépouille 💀</b>. <b>Interdiction</b> : ne peuvent pas attaquer une Reine située sur le Nid Sacré.</div></div>
       </div>
@@ -314,8 +315,8 @@
         <div class="rule-stitle">Le Nid Sacré 👑</div>
         <p class="rule-text">
           • <b>Seule la Reine</b> peut s'y arrêter librement. Toutes les autres pièces le <b>traversent</b> sans s'y arrêter.<br>
-          • <b>Tuer sur le Nid</b> — N'importe quelle pièce (sauf les Fourmis) peut aller tuer la Reine ennemie sur le Nid. Après ce kill, la pièce <b>doit immédiatement quitter le Nid</b> avec un <b>coup bonus</b> — ce coup permet par exemple d'y amener sa propre Reine.<br>
-          • <b>Immunité Fourmis</b> — Les Fourmis ne peuvent <b>jamais</b> attaquer une Reine posée sur le Nid.<br>
+          • <b>Tuer sur le Nid</b> — Une pièce qui peut capturer directement peut viser le Nid si sa trajectoire est libre. Après une capture au Nid par une pièce autre que la Reine, <b>cette même pièce</b> effectue un déplacement de sortie sans capturer. En solo, s’il n’y a pas de sortie possible, le tour se termine.<br>
+          • <b>Immunité Fourmis</b> — Une Fourmi sans super-pouvoir ne peut <b>pas</b> attaquer une Reine posée sur le Nid.<br>
           • <b>Mode Duel</b> — La Reine sur le Nid joue <b>2 actions par tour</b> tant qu'elle y reste.<br>
           • <b>Mode Guerre totale</b> — La Reine sur le Nid <b>rejoue après chaque adversaire</b>. Quand il ne reste plus que 2 joueurs, elle passe en mode 2 actions par tour.<br>
           • <b>Sortie libre</b> — La Reine peut quitter le Nid à tout moment, elle perd alors ses bonus immédiatement.
@@ -323,7 +324,7 @@
       </div>
       <div class="rule-section">
         <div class="rule-stitle">Victoire</div>
-        <p class="rule-text"><b>Assassinat</b> → Tuer la Reine ennemie : sa colonie s'effondre et toutes ses pièces vivantes sont <b>converties à votre couleur</b>.<br><br><b>Encerclement</b> → Votre Reine est <b>piégée</b> si elle ne peut plus se déplacer nulle part (bloquée par des dépouilles et/ou les bords du plateau) <b>et</b> que votre colonie n'a plus de Scarabée vivant → vous êtes <b>éliminé</b>. Si votre Scarabée est encore en vie, la Reine n'est pas considérée piégée.</p>
+        <p class="rule-text"><b>Assassinat</b> → Tuer la Reine ennemie : sa colonie s'effondre et toutes ses pièces vivantes sont <b>converties à votre couleur</b>.<br><br><b>Encerclement</b> → Votre Reine est <b>piégée</b> si les dépouilles et les bords l’enferment dans une zone de <b>40 cases ou moins</b> (diagonales comprises, pièces vivantes non comptées comme barrières) <b>et</b> que votre colonie n’a plus de Scarabée vivant → vous êtes <b>éliminé</b>. Si votre Scarabée est encore en vie, la Reine n'est pas considérée piégée.</p>
       </div>
       <div class="rule-section">
         <div class="rule-stitle">Les Super Pouvoirs ✨</div>
@@ -333,7 +334,7 @@
           🐞 <b>Coccinelle — Résurrection</b> : ressuscite <b>n'importe quelle dépouille</b> du plateau — elle rejoint la colonie de la Coccinelle.<br>
           🪲 <b>Scarabée — Déplacement libre</b> : déplace <b>n'importe quelle dépouille</b> du plateau sans restriction de ligne de vision.<br>
           🪰 <b>Mouche — Zone totale</b> : attaque dans les <b>8 directions simultanément</b>.<br>
-          🕷️ <b>Araignée — Double Kill</b> : tue également la pièce <b>directement derrière</b> dans la même ligne. Les deux dépouilles reviennent à la case de départ de l'Araignée.
+          🕷️ <b>Araignée — Double Kill</b> : tue également la pièce <b>directement derrière</b> dans la même ligne. La première dépouille revient à sa case de départ ; la seconde est déposée sur une autre case.
         </p>
       </div>
       <div class="rule-copyright">© 2026 IN-SECT — L'Échiquier des Colonies. Tous droits réservés.</div>
@@ -482,6 +483,21 @@
   </div>
 </div>
 
+<div class="modal-overlay hidden" id="modal-solo-drill">
+  <div class="modal-box solo-drill-box" role="dialog" aria-modal="true" aria-labelledby="drill-title">
+    <div class="modal-header">
+      <h2 class="modal-title" id="drill-title">La Fourmi et l’obstacle</h2>
+      <button class="modal-close" type="button" aria-label="Fermer l’exercice" onclick="closeSoloDrill()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>Choisis une destination : la Fourmi avance de 2 cases au maximum et ne franchit pas une dépouille.</p>
+      <div id="solo-drill-grid" aria-label="Extrait du plateau, cinq lignes et cinq colonnes"></div>
+      <p id="solo-drill-result" role="status" aria-live="polite"></p>
+      <button class="solo-learn" type="button" onclick="resetSoloDrill()">Recommencer</button>
+    </div>
+  </div>
+</div>
+<script src="js/solo-drill.js"></script>
 <script src="tuto.js"></script>
 </body>
 </html>

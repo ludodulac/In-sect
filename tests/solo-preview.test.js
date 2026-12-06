@@ -55,22 +55,46 @@ test('browser preview: local resources only, tutorial, play and resumable turn',
   let browser;
   try {
     browser=await chromium.launch({executablePath:browserPath, headless:true, args:['--no-sandbox','--disable-dev-shm-usage']});
-    const page=await browser.newPage({viewport:{width:320,height:590}, reducedMotion:'reduce'});
-    const blocked=[], mp=[], errors=[];
+    const page=await browser.newPage({viewport:{width:320,height:590}, reducedMotion:'reduce', hasTouch:true});
+    const blocked=[], mp=[], errors=[], audio=[];
     page.on('pageerror', e => errors.push(e.message));
-    page.on('request', request => {if (/multiplayer/.test(request.url())) mp.push(request.url());});
+    page.on('request', request => {if (/multiplayer/.test(request.url())) mp.push(request.url()); if (/insect\.mp3/.test(request.url())) audio.push(request.url());});
     await page.route('**/*', route => {
       const url = route.request().url();
       if (url.startsWith(origin+'/')) return route.continue();
       blocked.push(url); return route.abort();
     });
     await page.goto(origin+'/?mode=solo-preview');
+    if(process.env.INSECT_SCREENSHOT_DIR)
+      await page.screenshot({path:process.env.INSECT_SCREENSHOT_DIR+'/IN-SECT-menu-solo.png'});
+
     await page.getByRole('button',{name:'Apprendre à jouer'}).click();
     assert.equal(await page.locator('#modal-tuto').evaluate(e=>e.classList.contains('hidden')),false);
     await page.locator('#modal-tuto .modal-close').click();
+    await page.getByRole('button',{name:'Essayer un coup'}).click();
+    const drill=page.locator('#solo-drill-grid');
+    await drill.getByRole('button',{name:'E4 : dépouille'}).tap();
+    assert.match(await page.locator('#solo-drill-result').textContent(),/ne passe pas/);
+    await drill.getByRole('button',{name:'F4',exact:true}).tap();
+    const hint=drill.getByRole('button',{name:/C4 : destination/});
+    assert.equal(await hint.count(),1);
+    assert.ok((await hint.boundingBox()).height>=44);
+    if(process.env.INSECT_SCREENSHOT_DIR)
+      await page.screenshot({path:process.env.INSECT_SCREENSHOT_DIR+'/IN-SECT-exercice.png'});
+    await hint.tap();
+    assert.match(await page.locator('#solo-drill-result').textContent(),/Bien joué/);
+    await page.getByRole('button',{name:'Fermer l’exercice'}).click();
+    assert.deepEqual(audio,[]);
+
     await page.getByRole('button',{name:'Nouvelle partie'}).click();
     assert.equal(await page.locator('#s-game').evaluate(e=>e.classList.contains('hidden')),false);
-    await page.evaluate(() => saveGame());
+    await page.evaluate(() => {
+      const p=G.players[G.human].pieces.find(q=>getActions(q).moves.length);
+      const dst=getActions(p).moves[0];
+      humanClickCell(p.r,p.c);
+      humanClickCell(dst.r,dst.c);
+    });
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('insect_save')).turns>=1);
     await page.reload();
     await page.getByRole('button',{name:'Reprendre la partie'}).click();
     assert.equal(await page.locator('#s-game').evaluate(e=>e.classList.contains('hidden')),false);

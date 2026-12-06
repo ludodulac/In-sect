@@ -116,7 +116,7 @@ const SLIDES = [
     stakes: [
       { ico:'👑', txt:`<b>Nid Sacré</b> — La Reine qui s'y pose rejoue après chaque adversaire. Les Fourmis ne peuvent pas l'y attaquer.` },
       { ico:'💀', txt:`<b>Dépouilles</b> — Les pièces tuées restent sur le plateau et bloquent les trajectoires. Seul le Scarabée peut les bouger.` },
-      { ico:'⚔️', txt:`<b>Encerclement</b> — Entourez la Reine ennemie de dépouilles. Elle est piégée si elle n'a plus de Scarabée.` },
+      { ico:'⚔️', txt:`<b>Encerclement</b> — Une Reine sans Scarabée est piégée si dépouilles et bords l’isolent dans une zone de 40 cases ou moins.` },
       { ico:'🔄', txt:`<b>Conversion</b> — Tuer la Reine adverse vous donne toutes ses pièces encore en vie.` },
       { ico:'🎯', txt:`<b>L'essentiel</b> — Votre Reine est votre vie. Si elle tombe, vous perdez.` },
     ],

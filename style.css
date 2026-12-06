@@ -674,3 +674,11 @@ body{color:var(--text);font-family:'Exo 2',sans-serif;touch-action:manipulation;
   [data-insect-profile="solo-preview"] #c-ambient { display:none; }
   [data-insect-profile="solo-preview"] .screen { transition:none; }
 }
+
+.solo-drill-box { width: min(94vw, 410px); }
+#solo-drill-grid { width: min(100%, 290px); margin-inline:auto; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; }
+#solo-drill-grid button { aspect-ratio:1; min-height:44px; padding:0; border:1px solid rgba(152,121,255,.55); border-radius:5px; background:#1b1430; color:#f5eaff; font-size:1.55rem; }
+#solo-drill-grid button[data-drill-hint] { background:#433269; }
+#solo-drill-grid button[data-drill-piece] { background:#604523; }
+#solo-drill-grid button:focus-visible { outline:2px solid #ffd573; z-index:1; }
+#solo-drill-result { min-height:3em; font-weight:600; color:#e4d7ff; }
