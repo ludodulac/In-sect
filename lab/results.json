@@ -1,0 +1,325 @@
+{
+  "seeds": 24,
+  "limit": 140,
+  "rows": 720,
+  "scope": "offline 1v1; social/online and powers excluded; alternate starting seats are laboratory controls",
+  "summary": {
+    "classic": {
+      "overall": {
+        "games": 240,
+        "decided": 223,
+        "capped": 16,
+        "blocked": 0,
+        "noSurvivor": 1,
+        "gamesWithTripledPosition": 23,
+        "cappedWithTripledPosition": 16,
+        "firstWins": 101,
+        "yellowWins": 97,
+        "pliesP10": 10,
+        "pliesMedian": 23,
+        "pliesP90": 67,
+        "firstCaptureMedian": 6,
+        "gamesWithNestExtra": 66,
+        "gamesWithTrap": 28,
+        "meanCaptures": 6.516666666666667,
+        "moveTotals": {
+          "move": 5003,
+          "kill": 1306,
+          "reporter-kill": 198,
+          "dipl": 1219,
+          "necro": 362
+        }
+      },
+      "matchups": {
+        "basic/basic": {
+          "games": 48,
+          "decided": 48,
+          "capped": 0,
+          "blocked": 0,
+          "noSurvivor": 0,
+          "gamesWithTripledPosition": 0,
+          "cappedWithTripledPosition": 0,
+          "firstWins": 23,
+          "yellowWins": 19,
+          "firstPolicyWins": null,
+          "pliesP10": 10,
+          "pliesMedian": 21,
+          "pliesP90": 41,
+          "firstCaptureMedian": 8,
+          "gamesWithNestExtra": 4,
+          "gamesWithTrap": 0,
+          "meanCaptures": 5.104166666666667,
+          "moveTotals": {
+            "move": 979,
+            "kill": 198,
+            "reporter-kill": 26,
+            "dipl": 5,
+            "necro": 1
+          }
+        },
+        "tactical/basic": {
+          "games": 96,
+          "decided": 96,
+          "capped": 0,
+          "blocked": 0,
+          "noSurvivor": 0,
+          "gamesWithTripledPosition": 0,
+          "cappedWithTripledPosition": 0,
+          "firstWins": 40,
+          "yellowWins": 40,
+          "firstPolicyWins": 54,
+          "pliesP10": 10,
+          "pliesMedian": 18,
+          "pliesP90": 34,
+          "firstCaptureMedian": 6,
+          "gamesWithNestExtra": 28,
+          "gamesWithTrap": 4,
+          "meanCaptures": 5.40625,
+          "moveTotals": {
+            "move": 1273,
+            "dipl": 125,
+            "kill": 456,
+            "necro": 138,
+            "reporter-kill": 27
+          }
+        },
+        "hunter/guardian": {
+          "games": 96,
+          "decided": 79,
+          "capped": 16,
+          "blocked": 0,
+          "noSurvivor": 1,
+          "gamesWithTripledPosition": 23,
+          "cappedWithTripledPosition": 16,
+          "firstWins": 38,
+          "yellowWins": 38,
+          "firstPolicyWins": 24,
+          "pliesP10": 12,
+          "pliesMedian": 32,
+          "pliesP90": 140,
+          "firstCaptureMedian": 5,
+          "gamesWithNestExtra": 34,
+          "gamesWithTrap": 24,
+          "meanCaptures": 8.333333333333334,
+          "moveTotals": {
+            "move": 2751,
+            "kill": 652,
+            "necro": 223,
+            "dipl": 1089,
+            "reporter-kill": 145
+          }
+        }
+      }
+    },
+    "no-nest-extra": {
+      "overall": {
+        "games": 240,
+        "decided": 223,
+        "capped": 17,
+        "blocked": 0,
+        "noSurvivor": 0,
+        "gamesWithTripledPosition": 23,
+        "cappedWithTripledPosition": 17,
+        "firstWins": 109,
+        "yellowWins": 98,
+        "pliesP10": 10,
+        "pliesMedian": 23,
+        "pliesP90": 63,
+        "firstCaptureMedian": 6,
+        "gamesWithNestExtra": 0,
+        "gamesWithTrap": 26,
+        "meanCaptures": 6.516666666666667,
+        "moveTotals": {
+          "move": 4976,
+          "kill": 1294,
+          "reporter-kill": 208,
+          "dipl": 1197,
+          "necro": 380
+        }
+      },
+      "matchups": {
+        "basic/basic": {
+          "games": 48,
+          "decided": 48,
+          "capped": 0,
+          "blocked": 0,
+          "noSurvivor": 0,
+          "gamesWithTripledPosition": 0,
+          "cappedWithTripledPosition": 0,
+          "firstWins": 24,
+          "yellowWins": 20,
+          "firstPolicyWins": null,
+          "pliesP10": 10,
+          "pliesMedian": 21,
+          "pliesP90": 41,
+          "firstCaptureMedian": 8,
+          "gamesWithNestExtra": 0,
+          "gamesWithTrap": 0,
+          "meanCaptures": 5.083333333333333,
+          "moveTotals": {
+            "move": 973,
+            "kill": 197,
+            "reporter-kill": 26,
+            "dipl": 5,
+            "necro": 1
+          }
+        },
+        "tactical/basic": {
+          "games": 96,
+          "decided": 96,
+          "capped": 0,
+          "blocked": 0,
+          "noSurvivor": 0,
+          "gamesWithTripledPosition": 0,
+          "cappedWithTripledPosition": 0,
+          "firstWins": 43,
+          "yellowWins": 41,
+          "firstPolicyWins": 55,
+          "pliesP10": 10,
+          "pliesMedian": 17,
+          "pliesP90": 34,
+          "firstCaptureMedian": 7,
+          "gamesWithNestExtra": 0,
+          "gamesWithTrap": 4,
+          "meanCaptures": 5.354166666666667,
+          "moveTotals": {
+            "move": 1277,
+            "dipl": 101,
+            "kill": 446,
+            "necro": 135,
+            "reporter-kill": 31
+          }
+        },
+        "hunter/guardian": {
+          "games": 96,
+          "decided": 79,
+          "capped": 17,
+          "blocked": 0,
+          "noSurvivor": 0,
+          "gamesWithTripledPosition": 23,
+          "cappedWithTripledPosition": 17,
+          "firstWins": 42,
+          "yellowWins": 37,
+          "firstPolicyWins": 24,
+          "pliesP10": 12,
+          "pliesMedian": 32,
+          "pliesP90": 140,
+          "firstCaptureMedian": 5,
+          "gamesWithNestExtra": 0,
+          "gamesWithTrap": 22,
+          "meanCaptures": 8.395833333333334,
+          "moveTotals": {
+            "move": 2726,
+            "kill": 651,
+            "necro": 244,
+            "dipl": 1091,
+            "reporter-kill": 151
+          }
+        }
+      }
+    },
+    "no-corpses": {
+      "overall": {
+        "games": 240,
+        "decided": 227,
+        "capped": 13,
+        "blocked": 0,
+        "noSurvivor": 0,
+        "gamesWithTripledPosition": 15,
+        "cappedWithTripledPosition": 13,
+        "firstWins": 103,
+        "yellowWins": 119,
+        "pliesP10": 8,
+        "pliesMedian": 13,
+        "pliesP90": 26,
+        "firstCaptureMedian": 6,
+        "gamesWithNestExtra": 92,
+        "gamesWithTrap": 0,
+        "meanCaptures": 4.545833333333333,
+        "moveTotals": {
+          "move": 2066,
+          "kill": 916,
+          "reporter-kill": 122,
+          "dipl": 2009
+        }
+      },
+      "matchups": {
+        "basic/basic": {
+          "games": 48,
+          "decided": 48,
+          "capped": 0,
+          "blocked": 0,
+          "noSurvivor": 0,
+          "gamesWithTripledPosition": 0,
+          "cappedWithTripledPosition": 0,
+          "firstWins": 22,
+          "yellowWins": 18,
+          "firstPolicyWins": null,
+          "pliesP10": 9,
+          "pliesMedian": 15,
+          "pliesP90": 26,
+          "firstCaptureMedian": 8,
+          "gamesWithNestExtra": 1,
+          "gamesWithTrap": 0,
+          "meanCaptures": 3.8541666666666665,
+          "moveTotals": {
+            "move": 644,
+            "kill": 150,
+            "reporter-kill": 19,
+            "dipl": 4
+          }
+        },
+        "tactical/basic": {
+          "games": 96,
+          "decided": 96,
+          "capped": 0,
+          "blocked": 0,
+          "noSurvivor": 0,
+          "gamesWithTripledPosition": 0,
+          "cappedWithTripledPosition": 0,
+          "firstWins": 40,
+          "yellowWins": 54,
+          "firstPolicyWins": 54,
+          "pliesP10": 8,
+          "pliesMedian": 13,
+          "pliesP90": 22,
+          "firstCaptureMedian": 6,
+          "gamesWithNestExtra": 37,
+          "gamesWithTrap": 0,
+          "meanCaptures": 4.15625,
+          "moveTotals": {
+            "move": 867,
+            "dipl": 102,
+            "kill": 350,
+            "reporter-kill": 27
+          }
+        },
+        "hunter/guardian": {
+          "games": 96,
+          "decided": 83,
+          "capped": 13,
+          "blocked": 0,
+          "noSurvivor": 0,
+          "gamesWithTripledPosition": 15,
+          "cappedWithTripledPosition": 13,
+          "firstWins": 41,
+          "yellowWins": 47,
+          "firstPolicyWins": 26,
+          "pliesP10": 8,
+          "pliesMedian": 12,
+          "pliesP90": 140,
+          "firstCaptureMedian": 5,
+          "gamesWithNestExtra": 54,
+          "gamesWithTrap": 0,
+          "meanCaptures": 5.28125,
+          "moveTotals": {
+            "move": 555,
+            "kill": 416,
+            "dipl": 1903,
+            "reporter-kill": 76
+          }
+        }
+      }
+    }
+  }
+}
