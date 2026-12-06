@@ -49,39 +49,89 @@ function lsSet(key, value) {
 }
 
 // ── Sauvegarde / restauration de partie ──
-function saveGame() {
-  if (!G || G.over || !G.board) return;
+function saveGame(boundary = false) {
+  // A move with a pending destination, animation or roll is not committed.
+  // Unload and idle callbacks never overwrite the last completed turn.
+  if (!boundary || !G || G.over || !G.board || G.phase !== 'select' || G.spPaused ||
+      _animating || G.pendCorpse || G.pendDisp) return false;
   try {
+    const {board, afterCorpse, ...state} = G;
     const snap = {
-      G: JSON.stringify(G),
-      mode: _mode,
-      aiLevel: _aiLevel,
-      selColor: _selColor,
-      optSP: _optSP,
-      uid: _uid,
-      turns: _gameTurns,
-      caps: _gameCaps,
-      moveLog: _moveLog,
+      version: 2,
+      G: JSON.stringify({...state, sel:null, spResuming:false}),
+      mode: _mode, aiLevel: _aiLevel, selColor: _selColor, optSP: _optSP,
+      uid: _uid, turns: _gameTurns, caps: _gameCaps, moveLog: _moveLog,
+      personalities: typeof _aiPersonalities === 'object' ? _aiPersonalities : {},
       ts: Date.now()
     };
+    const previous = localStorage.getItem(LS.SAVE);
+    if (previous && !localStorage.getItem(LS.SAVE + '_legacy_backup')) {
+      let legacy;
+      try { legacy = JSON.parse(previous).version === undefined; } catch (_) { legacy = true; }
+      if (legacy) localStorage.setItem(LS.SAVE + '_legacy_backup', previous);
+    }
     localStorage.setItem(LS.SAVE, JSON.stringify(snap));
-  } catch(e) {}
+    return true;
+  } catch(e) { return false; }
 }
 
 function clearSave() {
   try { localStorage.removeItem(LS.SAVE); } catch(e) {}
 }
 
+function decodeSave(raw) {
+  const snap = JSON.parse(raw);
+  if (!snap || (snap.version !== undefined && snap.version !== 2) ||
+      ![1,3].includes(snap.mode) || ![1,2,3].includes(snap.aiLevel) ||
+      !Number.isInteger(snap.uid) || snap.uid < 1 ||
+      ![snap.turns,snap.caps].every(n => Number.isInteger(n) && n >= 0)) throw new Error('Unsupported solo save');
+  const state = JSON.parse(snap.G);
+  if (!state || !Array.isArray(state.order) || state.order.length < 1 || state.order.length > 4 ||
+      new Set(state.order).size !== state.order.length || !Number.isInteger(state.idx) ||
+      state.idx < 0 || state.idx >= state.order.length || state.over ||
+      state.phase !== 'select' || state.spPaused || state.pendCorpse || state.pendDisp ||
+      !state.players || !state.order.every(c => Object.hasOwn(CNAME,c) && state.players[c]?.alive) ||
+      !state.order.includes(state.human)) throw new Error('Unsafe or incomplete solo turn');
+  const byId = new Map();
+  state.board = Array.from({length:9}, () => Array(9).fill(null));
+  for (const [color,player] of Object.entries(state.players)) {
+    if (!Object.hasOwn(CNAME,color) || !Array.isArray(player.pieces)) throw new Error('Invalid roster');
+    for (const piece of player.pieces) {
+      if (!piece || !Number.isInteger(piece.id) || piece.id < 0 || piece.id >= snap.uid ||
+          byId.has(piece.id) || piece.color !== color || !Object.hasOwn(PNAME,piece.type) ||
+          typeof piece.dead !== 'boolean') throw new Error('Invalid piece');
+      byId.set(piece.id,piece);
+      // A killed fly target, or a temporarily displaced corpse, can be offboard.
+      if (piece.dead && piece.r === -1 && piece.c === -1) continue;
+      if (!Number.isInteger(piece.r) || !Number.isInteger(piece.c) || !inB(piece.r,piece.c) ||
+          state.board[piece.r][piece.c]) throw new Error('Invalid or occupied coordinate');
+      state.board[piece.r][piece.c] = piece;
+    }
+  }
+  for (const entry of (state.ghostQueue || [])) {
+    const canonical = byId.get(entry.piece?.id);
+    if (!canonical) throw new Error('Corrupt resurrection reference');
+    entry.piece = canonical;
+  }
+  for (const power of Object.values(state.spPieces || {})) {
+    // JSON encodes an unbounded duration as null. Only invincibility is
+    // counted down in the current rules.
+    if (power && power.type !== 'invincible' && power.turns === null) power.turns = Infinity;
+  }
+  state.sel = null;
+  state.afterCorpse = null;
+  state.repTargets = [];
+  state.spResuming = false;
+  return {snap,state};
+}
+
 function hasSave() {
-  try { return !!localStorage.getItem(LS.SAVE); } catch(e) { return false; }
+  try { return !!decodeSave(localStorage.getItem(LS.SAVE)); } catch(e) { return false; }
 }
 
 function loadSave() {
   try {
-    const raw = localStorage.getItem(LS.SAVE);
-    if (!raw) return false;
-    const snap = JSON.parse(raw);
-    // Restaurer les variables globales
+    const {snap,state} = decodeSave(localStorage.getItem(LS.SAVE));
     _mode = snap.mode;
     _aiLevel = snap.aiLevel;
     _selColor = snap.selColor;
@@ -89,19 +139,14 @@ function loadSave() {
     _uid = snap.uid;
     _gameTurns = snap.turns;
     _gameCaps = snap.caps;
-    _moveLog = snap.moveLog || [];
-    G = JSON.parse(snap.G);
-    // Reconstruire le board depuis les pièces (JSON ne garde que les données, pas les refs)
-    G.board = Array.from({length:9}, ()=>Array(9).fill(null));
-    for (const c of G.order) {
-      const pl = G.players[c];
-      if (!pl) continue;
-      for (const p of pl.pieces) {
-        if (!p.dead) G.board[p.r][p.c] = p;
-      }
-    }
+    _moveLog = Array.isArray(snap.moveLog) ? snap.moveLog : [];
+    if (typeof _aiPersonalities === 'object' && snap.personalities) _aiPersonalities = snap.personalities;
+    _animating = false;
+    if (_aiTimer) clearTimeout(_aiTimer);
+    _aiTimer = null;
+    G = state;
     return true;
-  } catch(e) { clearSave(); return false; }
+  } catch(e) { return false; } // Keep old bytes intact for recovery.
 }
 
 // ── Met à jour la barre de statut dans le menu ──
@@ -272,6 +317,7 @@ function skipBlockedTeams() {
 
 function launchCurrentTeam() {
   skipBlockedTeams();
+  saveGame(true);
   renderBoard(); renderPlayers(); updateTurnUI();
   if (G.players[cur()] && !G.players[cur()].human && G.players[cur()].alive) {
     _aiTimer = setTimeout(() => aiTurn(finishTurn), 500+Math.random()*400);
@@ -318,6 +364,7 @@ function recordLoss() { clearSave(); lsSet(_scoreKey('losses'),parseInt(lsGet(_s
 // Sinon les écouteurs multijoueurs (capture de clic) bloquent l'échiquier solo.
 function enterSoloMode() {
   window.INSECT_SOLO_SELECTED = true;
+  if (window.INSECT_SOLO_PREVIEW === true) return;
   const multiplayer = window.INSECT_MP;
   if (multiplayer && typeof multiplayer.leave === 'function') multiplayer.leave();
   try {
@@ -345,12 +392,12 @@ const PNAME = { chef:'Reine Guêpe', assassin:'Araignée', reporter:'Mouche', ne
 // Noms complets (pour le showcase au-dessus de l'échiquier)
 const PFULL = { chef:'Reine Guêpe — Pièce Maîtresse', assassin:'Araignée Assassine', reporter:'Mouche Journaliste', necromobile:'Scarabée Déplaceur', diplomate:'Coccinelle Déplaceuse', militant:'Fourmi Soldate' };
 const PDESC = {
-  chef:       "Se déplace sur n'importe quelle case libre ou ennemie. <b>Tue</b> la pièce adverse — vous choisissez où poser la dépouille 💀 sur n'importe quelle case vide. Seule pièce autorisée à entrer sur le <b>Nid Sacré 👑</b>. Sa mort entraîne l'effondrement immédiat de toute la colonie.",
-  assassin:   "<b>Tue</b> une pièce ennemie en se déplaçant sur sa case, puis <b>retourne immédiatement</b> à sa case de départ. La dépouille reste sur la case d'attaque.",
+  chef:       "Se déplace en ligne droite, y compris en diagonale, sans franchir les pièces. <b>Tue</b> la pièce adverse — vous choisissez où poser la dépouille 💀 sur une case vide hors du Nid. Seule pièce qui peut s’arrêter normalement sur le <b>Nid Sacré 👑</b>. Sa mort entraîne l'effondrement immédiat de toute la colonie.",
+  assassin:   "<b>Tue</b> une pièce ennemie et <b>prend sa place</b>. La dépouille reste sur la case de départ de l’Araignée.",
   reporter:   "Se déplace sur une case <b>vide uniquement</b>. Depuis sa nouvelle position, <b>choisit</b> d'attaquer soit les 4 cases orthogonales ↑↓←→, soit les 4 cases diagonales ↗↘↙↖. Toutes les pièces ennemies de la direction choisie sont <b>tuées simultanément</b>.",
-  necromobile:"<b>Déplace une dépouille 💀</b> dans sa ligne de vision vers n'importe quelle case vide. <b>Avec Super Pouvoir</b> : peut choisir <b>n'importe quelle dépouille</b> du plateau et la replacer librement. <b>Pièce vitale</b> : sans elle, la Reine ne peut plus être protégée ou encerclée.",
+  necromobile:"<b>Déplace une dépouille 💀</b> dans sa ligne de vision vers une case vide hors du Nid. <b>Avec Super Pouvoir</b> : peut choisir <b>n'importe quelle dépouille</b> du plateau et la replacer librement. <b>Pièce vitale</b> : tant qu’il est vivant, sa Reine ne peut pas être éliminée par encerclement.",
   diplomate:  "<b>Déplace une pièce ennemie vivante</b> vers n'importe quelle case vide — sans la tuer. <b>Avec Super Pouvoir</b> : peut <b>ressusciter</b> n'importe quelle dépouille — elle rejoint la colonie de la Coccinelle (garde son SP si elle en avait un).",
-  militant:   "<b>Portée maximale de 2 cases</b> (orthogonales ou diagonales). Tue une pièce ennemie en se déplaçant sur sa case. 🚫 Ne peut <b>pas</b> attaquer la Reine sur le Nid Sacré."
+  militant:   "<b>Portée maximale de 2 cases</b> (orthogonales ou diagonales). Tue une pièce ennemie en se déplaçant sur sa case. 🚫 Sans super-pouvoir, ne peut <b>pas</b> attaquer la Reine sur le Nid Sacré."
 };
 
 const LAB = { r:4, c:4 };

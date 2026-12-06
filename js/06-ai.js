@@ -301,61 +301,85 @@ function aiLevel2(color){
 // ── Minimax léger — simulation plateau ──
 
 // Copie légère du plateau (pièces clonées, pas de DOM)
-function cloneState() {
+function cloneState(source = G) {
   const players = {};
-  const board = Array.from({length:9}, ()=>Array(9).fill(null));
-  for (const c of G.order) {
-    const pl = G.players[c];
-    if (!pl) continue;
-    const pieces = pl.pieces.map(p => ({...p}));
-    players[c] = { ...pl, pieces };
-    for (const p of pieces) {
-      if (!p.dead) board[p.r][p.c] = p;
-    }
+  const pieceById = new Map();
+  for (const [color,player] of Object.entries(source.players)) {
+    if (!player) continue;
+    const pieces = player.pieces.map(p => ({...p}));
+    players[color] = {...player,pieces};
+    for (const piece of pieces) pieceById.set(piece.id,piece);
   }
-  return { players, board };
+  // Rebuild using occupied cells, not by indexing only living players.
+  // An eliminated colony can still have corpses on the board.
+  const board = source.board.map(row => row.map(p => p ? pieceById.get(p.id) || null : null));
+  return {players,board};
 }
 
-// Applique un coup sur un état cloné (sans animations, sans DOM)
 function applyMoveToState(state, mv) {
-  const { players, board } = state;
-  // Trouver la pièce dans le clone
+  const {players,board} = state;
   const piece = findInState(state, mv.piece.id);
-  if (!piece) return;
-  if (mv.type === 'move') {
-    board[piece.r][piece.c] = null;
-    piece.r = mv.toR; piece.c = mv.toC;
-    board[mv.toR][mv.toC] = piece;
-  } else if (mv.type === 'kill') {
-    const target = findInState(state, mv.target.id);
-    if (target) { target.dead = true; board[target.r][target.c] = null; }
-    board[piece.r][piece.c] = null;
-    piece.r = mv.toR; piece.c = mv.toC;
-    board[mv.toR][mv.toC] = piece;
-    if (target && target.type === 'chef') {
-      const pl = players[target.color];
-      if (pl) pl.alive = false;
-    }
-  } else if (mv.type === 'dipl') {
-    const target = findInState(state, mv.target.id);
-    if (target) { board[target.r][target.c] = null; }
-    board[piece.r][piece.c] = null;
-    piece.r = mv.toR; piece.c = mv.toC;
-    board[mv.toR][mv.toC] = piece;
-    // Placer la cible sur une case libre quelconque
-    if (target) {
-      for (let r=0;r<9;r++) for(let c=0;c<9;c++) {
-        if (!board[r][c]) { target.r=r; target.c=c; board[r][c]=target; r=c=99; }
+  if (!piece || !inB(piece.r,piece.c)) return;
+  const r0=piece.r,c0=piece.c;
+  const target=mv.target ? findInState(state,mv.target.id) : null;
+  const leaveCell=p=>{
+    if(inB(p.r,p.c)&&board[p.r][p.c]===p) board[p.r][p.c]=null;
+    p.r=-1;p.c=-1;
+  };
+  const place=(p,r,c)=>{p.r=r;p.c=c;board[r][c]=p;};
+  const move=()=>{leaveCell(piece);place(piece,mv.toR,mv.toC);};
+  const placeFirst=(p,allowNid=false)=>{
+    for(let r=0;r<9;r++) for(let c=0;c<9;c++){
+      if(!board[r][c] && (allowNid || r!==LAB.r || c!==LAB.c)){
+        place(p,r,c);return;
       }
     }
+  };
+  const loseQueen=(victim)=>{
+    const loser=players[victim.color],winner=players[piece.color];
+    if(!loser||!winner||!loser.alive) return;
+    loser.alive=false;
+    for(const unit of loser.pieces){
+      if(!unit.dead){unit.color=piece.color;winner.pieces.push(unit);}
+    }
+    loser.pieces=loser.pieces.filter(p=>p.dead);
+  };
+  if(mv.type==='move' || mv.type==='reporter-kill'){
+    move();
+    if(mv.type==='reporter-kill'){
+      const victims=INSECT_RULES.getRepAdj(board,piece);
+      for(const row of victims){
+        if(row.ortho!==mv.isOrtho || row.p.dead || row.p.color===piece.color || isInvincible(row.p)) continue;
+        row.p.dead=true;
+        if(row.p.type==='chef') loseQueen(row.p);
+      }
+    }
+  } else if(mv.type==='kill' && target){
+    target.dead=true;leaveCell(target);move();
+    if(target.type==='chef') loseQueen(target);
+    if(piece.type==='assassin') place(target,r0,c0);
+    else if(target.type!=='chef') placeFirst(target);
+  } else if(mv.type==='dipl' && target){
+    leaveCell(target);move();placeFirst(target,true);
+  } else if(mv.type==='necro' && target){
+    const power=G.spPieces?.[piece.id]?.type;
+    const resurrect=piece.type==='diplomate' && power==='resurrect';
+    const freeCorpse=piece.type==='necromobile' && power==='free-move-corpse';
+    leaveCell(target);
+    if(resurrect){
+      const old=players[target.color];
+      if(old) old.pieces=old.pieces.filter(p=>p.id!==target.id);
+      target.color=piece.color;target.dead=false;players[piece.color].pieces.push(target);
+    } else if(!freeCorpse){move();}
+    placeFirst(target,resurrect);
   }
+  // The placement choices above are deterministic approximations. Super-power
+  // awards, follow-up turns at the Nid and end-of-turn events are not simulated.
 }
 
 function findInState(state, id) {
-  for (const c of G.order) {
-    const pl = state.players[c];
-    if (!pl) continue;
-    const p = pl.pieces.find(p => p.id === id);
+  for (const player of Object.values(state.players)) {
+    const p = player?.pieces.find(p => p.id === id);
     if (p) return p;
   }
   return null;
@@ -428,8 +452,7 @@ function myBestFollowUp(state, myColor, limit) {
   for (const { mv } of scored.slice(0, limit)) {
     if (Date.now() > _aiDeadline) break; // budget de temps dépassé : on s'arrête proprement
     if (mv.type === 'kill' && mv.target && mv.target.type === 'chef') return 1000000;
-    const state3 = { players: {}, board: state.board.map(r=>[...r]) };
-    for (const c of G.order) state3.players[c] = state.players[c] ? { ...state.players[c], pieces: state.players[c].pieces.map(p=>({...p})) } : null;
+    const state3 = cloneState(state);
     applyMoveToState(state3, mv);
     const e = evalState(state3, myColor);
     if (e > best) best = e;
@@ -461,8 +484,7 @@ function minimaxScore(mv, myColor, alpha = -Infinity) {
     const oppScored = oppMoves.map(omv => ({ omv, s: scoreAIMove(omv, opp) }));
     oppScored.sort((a,b) => b.s - a.s);
     const candidates = oppScored.slice(0, 8).map(({ omv }) => {
-      const state2 = { players: {}, board: state1.board.map(r=>[...r]) };
-      for (const c of G.order) state2.players[c] = state1.players[c] ? { ...state1.players[c], pieces: state1.players[c].pieces.map(p=>({...p})) } : null;
+      const state2 = cloneState(state1);
       applyMoveToState(state2, omv);
       return { state2, e: evalState(state2, myColor) };
     });
@@ -505,9 +527,9 @@ function aiLevel3(color){
       );
       if (escapes.length) {
         // Tri préalable par heuristique rapide → meilleur élagage alpha
-        escapes.sort((a,b) => scoreAIMove(b,color) - scoreAIMove(a,color));
+        const ordered=escapes.map(mv=>({mv,score:scoreAIMove(mv,color)})).sort((a,b)=>b.score-a.score);
         let alpha = -Infinity;
-        const scored = escapes.map(mv => {
+        const scored = ordered.map(({mv}) => {
           const s = Date.now() < _aiDeadline ? minimaxScore(mv, color, alpha) : scoreAIMove(mv, color);
           if (s > alpha) alpha = s;
           return { mv, s };
@@ -529,7 +551,7 @@ function aiLevel3(color){
 
   // Tri préalable des coups par heuristique rapide : les coups déjà prometteurs
   // sont testés en premier, ce qui muscle l'élagage alpha sur les coups suivants.
-  const preOrdered = [...pool].sort((a,b) => scoreAIMove(b,color) - scoreAIMove(a,color));
+  const preOrdered=pool.map(mv=>({mv,score:scoreAIMove(mv,color)})).sort((a,b)=>b.score-a.score).map(row=>row.mv);
 
   // Seuls les MAX_DEEP meilleurs coups (déjà triés) reçoivent l'analyse complète
   // profondeur 3 ; les autres gardent leur score heuristique rapide. Combiné à

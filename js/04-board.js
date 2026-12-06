@@ -57,6 +57,7 @@ function startGame() {
   updateToggleUI();
   initPactIfNeeded();
 
+  saveGame(true);
   if (!isHuman()) _aiTimer = setTimeout(() => aiTurn(finishTurn), 900);
   sfxStart();
 }

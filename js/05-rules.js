@@ -8,146 +8,13 @@
 /* ═══════════════════════════════════════════
    [RULES] — Règles de mouvement
    ═══════════════════════════════════════════ */
-function getActions(piece) {
-  if (piece.dead) return { moves:[], kills:[], diplT:[], necroT:[] };
-  switch (piece.type) {
-    case 'militant':    return getMilitant(piece);
-    case 'diplomate':   return getDiplomate(piece);
-    case 'necromobile': return getNecromobile(piece);
-    case 'reporter':    return getReporter(piece);
-    default:            return getLinear(piece);
-  }
-}
-
-// Chef & Assassin — dame aux échecs
-function getLinear(piece) {
-  const {r,c,color,type} = piece;
-  const moves = [], kills = [];
-  for (const [dr,dc] of DIRS8) {
-    let nr = r+dr, nc = c+dc;
-    while (inB(nr,nc)) {
-      const t = G.board[nr][nc];
-      const isNid = (nr===LAB.r && nc===LAB.c);
-      if (!t) {
-        // Case vide : seule la Reine peut s'y arrêter librement sur le Nid
-        if (isNid && type!=='chef') { nr+=dr; nc+=dc; continue; }
-        moves.push({r:nr,c:nc});
-      } else if (t.dead) { break; }
-      else {
-        // Pièce vivante ennemie : toutes les pièces peuvent tuer, même sur le Nid
-        // (sauf les Fourmis → gérées dans getMilitant)
-        if (t.color !== color) kills.push({r:nr,c:nc,p:t});
-        break;
-      }
-      nr+=dr; nc+=dc;
-    }
-  }
-  return { moves, kills, diplT:[], necroT:[] };
-}
-
-// Militant — portée max 2, ne peut pas attaquer la Reine sur le Nid
-function getMilitant(piece) {
-  const {r,c,color} = piece;
-  const moves = [], kills = [];
-  for (const [dr,dc] of DIRS8) {
-    for (let s = 1; s <= 2; s++) {
-      const nr = r+dr*s, nc = c+dc*s;
-      if (!inB(nr,nc)) break;
-      const t = G.board[nr][nc];
-      if (!t) {
-        const isNid = (nr===LAB.r && nc===LAB.c);
-        if (isNid) {
-          // Traverse le Nid si la portée le permet (s=1 → peut continuer à s=2)
-          continue;
-        }
-        moves.push({r:nr,c:nc});
-      } else if (t.dead) { break; }
-      else {
-        if (t.color !== color) {
-          const onNid = (t.type==='chef' && nr===LAB.r && nc===LAB.c);
-          if (!onNid) kills.push({r:nr,c:nc,p:t});
-        }
-        break;
-      }
-    }
-  }
-  return {moves,kills,diplT:[],necroT:[]};
-}
-
-// Reporter — se déplace sur case vide, puis nuée
-function getReporter(piece) {
-  const {r,c} = piece;
-  const moves = [];
-  for (const [dr,dc] of DIRS8) {
-    let nr = r+dr, nc = c+dc;
-    while (inB(nr,nc)) {
-      const t = G.board[nr][nc];
-      if (!t) {
-        if (nr===LAB.r&&nc===LAB.c) { nr+=dr; nc+=dc; continue; }
-        moves.push({r:nr,c:nc});
-      }
-      else break;
-      nr+=dr; nc+=dc;
-    }
-  }
-  return {moves,kills:[],diplT:[],necroT:[]};
-}
-
-// Diplomate — pousse une pièce ennemie vivante
-function getDiplomate(piece) {
-  const {r,c,color} = piece;
-  const moves = [], diplT = [];
-  for (const [dr,dc] of DIRS8) {
-    let nr = r+dr, nc = c+dc;
-    while (inB(nr,nc)) {
-      const t = G.board[nr][nc];
-      if (!t) {
-        if (nr===LAB.r&&nc===LAB.c) { nr+=dr; nc+=dc; continue; }
-        moves.push({r:nr,c:nc});
-      }
-      else if (t.dead) { break; }
-      else { if (t.color !== color) diplT.push({r:nr,c:nc,p:t}); break; }
-      nr+=dr; nc+=dc;
-    }
-  }
-  return {moves,kills:[],diplT,necroT:[]};
-}
-
-// Necromobile — déplace les dépouilles
-function getNecromobile(piece) {
-  const {r,c} = piece;
-  const moves = [], necroT = [];
-  for (const [dr,dc] of DIRS8) {
-    let nr = r+dr, nc = c+dc;
-    while (inB(nr,nc)) {
-      const t = G.board[nr][nc];
-      if (!t) {
-        // Le Nid Sacré est traversable (case vide spéciale) mais ne peut pas recevoir de dépouille
-        if (nr===LAB.r&&nc===LAB.c) { nr+=dr; nc+=dc; continue; }
-        moves.push({r:nr,c:nc});
-      }
-      else if (t.dead) { necroT.push({r:nr,c:nc,p:t}); break; }
-      else { break; } // pièce vivante = bloque
-      nr+=dr; nc+=dc;
-    }
-  }
-  return {moves,kills:[],diplT:[],necroT};
-}
-
-// Cibles adjacentes du Reporter après déplacement
-function getRepAdj(piece) {
-  const res = [];
-  for (const dirs of [DIRS_ORTHO, DIRS_DIAG]) {
-    for (const [dr,dc] of dirs) {
-      const nr = piece.r+dr, nc = piece.c+dc;
-      if (!inB(nr,nc)) continue;
-      const t = G.board[nr][nc];
-      if (t&&!t.dead&&t.color!==piece.color) res.push({r:nr,c:nc,p:t,ortho:dirs===DIRS_ORTHO,dr,dc});
-    }
-  }
-  return res;
-}
-
+function getActions(piece) { return globalThis.INSECT_RULES.getActions(G.board, piece); }
+function getLinear(piece) { return globalThis.INSECT_RULES.getLinear(G.board, piece); }
+function getMilitant(piece) { return globalThis.INSECT_RULES.getMilitant(G.board, piece); }
+function getReporter(piece) { return globalThis.INSECT_RULES.getReporter(G.board, piece); }
+function getDiplomate(piece) { return globalThis.INSECT_RULES.getDiplomate(G.board, piece); }
+function getNecromobile(piece) { return globalThis.INSECT_RULES.getNecromobile(G.board, piece); }
+function getRepAdj(piece) { return globalThis.INSECT_RULES.getRepAdj(G.board, piece); }
 
 /* ═══════════════════════════════════════════
    KILL / ÉLIMINATION
@@ -711,11 +578,9 @@ function execReporterNuee(reporter,isOrtho){
 function finishTurn(){
   if(G.over)return;
   G.sel=null;G.phase='select';G.lastActor=cur();
+  G.pendCorpse=null; G.pendDisp=null; G.afterCorpse=null;
   checkStalemates();if(G.over)return;
   if(checkWin())return;
-
-  // Sauvegarder l'état après chaque coup
-  saveGame();
 
   // Avancer le compteur de tour seulement si on ne reprend pas après une spirale SP
   if (!G.spResuming) { G.turn++; _gameTurns++; }
