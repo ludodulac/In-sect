@@ -1,0 +1,33 @@
+{
+  "scope": "solo duel, powers off, seeded, no network; Expert budget simulated as 16 ms per deadline clock call, no mobile performance claim",
+  "baselineAICommit": "94c2ebc",
+  "repetition": {
+    "games": 96,
+    "classicCapped": 16,
+    "classicWillWinButDrawIntervenes": 7,
+    "classicTripleFullState": 23,
+    "trialsDrawn": 23,
+    "trialsCapped": 0,
+    "meanPliesSavedAmongDrawn": 83.56521739130434
+  },
+  "expert": {
+    "legacy": {
+      "games": 16,
+      "outcomes": {
+        "tactical": 7,
+        "expert": 9
+      },
+      "totalRuntimeMs": 1004,
+      "medianMatchMs": 58
+    },
+    "revised": {
+      "games": 16,
+      "outcomes": {
+        "tactical": 7,
+        "expert": 9
+      },
+      "totalRuntimeMs": 919,
+      "medianMatchMs": 59
+    }
+  }
+}

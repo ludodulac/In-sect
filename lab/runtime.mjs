@@ -8,7 +8,7 @@ const code = files.map(file => {
 }).filter(Boolean);
 const noop = () => {};
 export const VARIANTS = ['classic','no-nest-extra','no-corpses'];
-export const POLICIES = ['random','basic','tactical','hunter','guardian'];
+export const POLICIES = ['random','basic','tactical','hunter','guardian','expert'];
 export function seeded(seed) {
   let n=seed>>>0;
   return () => {
@@ -58,6 +58,7 @@ const adapter = new vm.Script(`
       else if (policy==='random') choice=legal[Math.floor(Math.random()*legal.length)];
       else if(policy==='basic') choice=aiLevel1(color);
       else if(policy==='tactical') choice=aiLevel2(color);
+      else if(policy==='expert') choice=aiLevel3(color);
       else {
         const queenKill=legal.find(m => (m.type==='kill'||m.type==='reporter-kill') && m.target?.type==='chef');
         const ownQueen=G.players[color].pieces.find(p=>p.type==='chef'&&!p.dead);
@@ -96,18 +97,27 @@ const adapter = new vm.Script(`
   globalThis.runtime = runtime;
 `,{filename:'lab-adapter'});
 
-export function runtime(seed, { variant='classic', starter='yellow' }={}) {
+export function runtime(seed, { variant='classic', starter='yellow', aiSource=null, expertClockStep=0 }={}) {
   if (!VARIANTS.includes(variant) || !['yellow','red'].includes(starter)) throw new Error('invalid experiment');
   const math=Object.create(Math);
   math.random=seeded(seed);
   let actionRunning=false;
+  let ticks=0;
+  class VirtualClock extends Date { static now(){return ++ticks*expertClockStep;} }
   const scope=vm.createContext({
-    Math: math, variant, starter, document:{getElementById:()=>null}, window:{},
+    Math: math, Date:expertClockStep>0?VirtualClock:Date, variant, starter, document:{getElementById:()=>null}, window:{},
     localStorage:{ getItem:()=>null, setItem:noop, removeItem:noop },
     setTimeout: fn=>{ if (actionRunning) fn(); return 0; },
     clearTimeout:noop, console,
   });
-  for (const script of code) script.runInContext(scope);
+  let selected=code;
+  if (aiSource) {
+    // All rules remain the current browser rules; only the classic JS AI
+    // implementation is swapped for a separately attributed experiment.
+    const all=files.filter(name=>name!=='rules-engine.js'||existsSync(new URL('../js/'+name,import.meta.url)));
+    selected=code.map((script,i)=>all[i]==='06-ai.js'?new vm.Script(aiSource,{filename:'legacy-ai'}):script);
+  }
+  for (const script of selected) script.runInContext(scope);
   if (variant==='no-nest-extra') {
     // Change the solo doubling predicate only. Center, capture, and legal
     // movement are still the browser's own rules.
@@ -126,10 +136,19 @@ export function runtime(seed, { variant='classic', starter='yellow' }={}) {
   } };
 }
 
-export function game(seed,{variant='classic',starter='yellow',yellow='basic',red='basic',limit=140}={}) {
-  const env=runtime(seed,{variant,starter});
+export function repetitionKey(s) {
+  // Legal-turn state in this exact no-SP duel. Monotonic counters and RNG
+  // are not legal rules in that scope; repetition does not guarantee a loop.
+  const layout=s.board.flat().map(p=>p?[p.id,p.color,p.type,p.dead]:null);
+  const queen=Object.keys(s.queenMovHistory||{}).sort().map(k=>[k,s.queenMovHistory[k]]);
+  const colonies=Object.keys(s.players).sort().map(k=>[k,s.players[k].alive]);
+  return JSON.stringify([s.order,s.idx,s.labActive,s.labExtra,s.lastActor,s.phase,queen,colonies,layout]);
+}
+export function game(seed,{variant='classic',starter='yellow',yellow='basic',red='basic',limit=140,
+                           drawRepeats=0,aiSource=null,expertClockStep=0}={}) {
+  const env=runtime(seed,{variant,starter,aiSource,expertClockStep});
   const totals={}; let plies=0, captures=0, extras=0, terminal='capped', firstCapture=null, repeatMax=1;
-  const positions=new Map();
+  const positions=new Map(), fullPositions=new Map(); let ruleRepeatMax=1;
   for (; plies<limit; plies++) {
     const s=env.inspect();
     const color=s.order[s.idx];
@@ -138,6 +157,11 @@ export function game(seed,{variant='classic',starter='yellow',yellow='basic',red
     const count=(positions.get(key)||0)+1;
     positions.set(key,count);
     repeatMax=Math.max(repeatMax,count);
+    const all=repetitionKey(s);
+    const fullCount=(fullPositions.get(all)||0)+1;
+    fullPositions.set(all,fullCount);
+    ruleRepeatMax=Math.max(ruleRepeatMax,fullCount);
+    if(drawRepeats>0 && fullCount>=drawRepeats){terminal='repetition-draw';break;}
     const ev=env.tick(color==='yellow'?yellow:red);
     if(ev.type==='pass') { terminal='blocked'; break; }
     totals[ev.type]=(totals[ev.type]||0)+1;
@@ -147,5 +171,5 @@ export function game(seed,{variant='classic',starter='yellow',yellow='basic',red
     if(s.over) { plies++; terminal=s.labWinner?'winner':'no-survivor'; break; }
   }
   const s=env.inspect();
-  return {variant,starter,winner:s.labWinner||null,terminal,plies,captures,extras,firstCapture,repeatMax,totals,traps:s.labTraps||0};
+  return {variant,starter,winner:s.labWinner||null,terminal,plies,captures,extras,firstCapture,repeatMax,ruleRepeatMax,totals,traps:s.labTraps||0};
 }
