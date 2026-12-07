@@ -1,0 +1,66 @@
+{
+  "gamesPerPolicy": 96,
+  "cap": 350,
+  "results": {
+    "fusion": {
+      "random": {
+        "p50Turns": 60,
+        "p90Turns": 81,
+        "p50Score": 334,
+        "p50FirstReward": 1,
+        "noReward": 0,
+        "p50RewardingTurns": 21,
+        "capReached": 0
+      },
+      "heuristic": {
+        "p50Turns": 163,
+        "p90Turns": 189,
+        "p50Score": 1502,
+        "p50FirstReward": 1,
+        "noReward": 0,
+        "p50RewardingTurns": 96,
+        "capReached": 0
+      }
+    },
+    "beetle": {
+      "random": {
+        "p50Turns": 18,
+        "p90Turns": 21,
+        "p50Score": 28,
+        "p50FirstReward": 1,
+        "noReward": 0,
+        "p50RewardingTurns": 13,
+        "capReached": 0
+      },
+      "heuristic": {
+        "p50Turns": 33,
+        "p90Turns": 34,
+        "p50Score": 153,
+        "p50FirstReward": 1,
+        "noReward": 0,
+        "p50RewardingTurns": 32,
+        "capReached": 0
+      }
+    },
+    "nest": {
+      "random": {
+        "p50Turns": 14,
+        "p90Turns": 16,
+        "p50Score": 3,
+        "p50FirstReward": 7,
+        "noReward": 4,
+        "p50RewardingTurns": 2,
+        "capReached": 0
+      },
+      "heuristic": {
+        "p50Turns": 17,
+        "p90Turns": 18,
+        "p50Score": 7,
+        "p50FirstReward": 1,
+        "noReward": 0,
+        "p50RewardingTurns": 7,
+        "capReached": 0
+      }
+    }
+  }
+}

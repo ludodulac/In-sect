@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IN-SECT · Laboratoire solo</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><span>IN-SECT <small>LABO SOLO</small></span><button type="button" class="quiet" id="restart">Rejouer ↻</button></header>
+<nav aria-label="Les trois prototypes">
+<button type="button" data-kind="fusion">Fusion</button>
+<button type="button" data-kind="beetle">Scarabée</button>
+<button type="button" data-kind="nest">Nid</button>
+</nav>
+<section aria-labelledby="title">
+<h1 id="title"></h1>
+<p id="rule"></p>
+<div class="hud">
+ <div><small>SCORE</small><strong id="score">0</strong></div>
+ <div><small>RECORD</small><strong id="best">0</strong></div>
+ <div id="queue"></div>
+</div>
+<div class="arena">
+ <div id="board" aria-label="Plateau de jeu"></div>
+ <div id="end" hidden>
+  <div><strong>Partie terminée</strong><p id="reason"></p><button id="again" type="button">Rejouer ↻</button></div>
+ </div>
+</div>
+<p id="event" role="status" aria-live="polite"></p>
+</section>
+</main>
+</body>
+</html>
