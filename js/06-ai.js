@@ -639,57 +639,62 @@ function execAIMove(mv,color,onDone){
   if(type==='move'){
     logMoveAction(piece,'move',null);
     animMove(piece,toR,toC).then(()=>{
-      if (checkSPCellCapture(piece,toR,toC)) return;
-      if(piece.type==='reporter'){
-        const rts=getRepAdj(piece);
-        if(rts.length>0){
-          execReporterNueeAI(piece,chooseReporterSwarm(rts),color,onDone);return;
+      completeMoveAfterAura(piece,toR,toC,()=>{
+        if(piece.type==='reporter'){
+          const rts=getRepAdj(piece);
+          if(rts.length>0){
+            execReporterNueeAI(piece,chooseReporterSwarm(rts),color,onDone);return;
+          }
         }
-      }
-      handleNid(piece);renderBoard();onDone();
+        handleNid(piece);renderBoard();onDone();
+      });
     });
   } else if(type==='reporter-kill'){
     logMoveAction(piece,'move',null);
     animMove(piece,toR,toC).then(()=>{
-      if (checkSPCellCapture(piece,toR,toC)) return;
-      execReporterNueeAI(piece, mv.isOrtho, color, onDone);
+      completeMoveAfterAura(piece,toR,toC,()=>{
+        execReporterNueeAI(piece, mv.isOrtho, color, onDone);
+      });
     });
   } else if(type==='kill'){
     logMoveAction(piece,'kill',target);
     const fromR=piece.r,fromC=piece.c;
     const killedOnNid = (toR===LAB.r && toC===LAB.c);
     animMove(piece,toR,toC).then(()=>{
-      checkSPCellCapture(piece,toR,toC);
-      const needPlace=executeKill(piece,target);
-      if(piece.type==='assassin'){
-        placeOnBoard(target,fromR,fromC);
-        if (killedOnNid) { _aiNidBonusMove(piece, onDone); } else { handleNid(piece);renderBoard();onDone(); }
-        return;
-      }
-      if(needPlace){
-        const cell=pickFreeCell(true, color);
-        if(cell)placeOnBoard(target,cell.r,cell.c);
-        G.pendCorpse=null;G.phase='select';
-      }
-      if (killedOnNid && piece.type !== 'chef') {
-        _aiNidBonusMove(piece, onDone);
-      } else {
-        handleNid(piece);renderBoard();onDone();
-      }
+      completeMoveAfterAura(piece,toR,toC,()=>{
+        const needPlace=executeKill(piece,target);
+        if(piece.type==='assassin'){
+          placeOnBoard(target,fromR,fromC);
+          if (killedOnNid) { _aiNidBonusMove(piece, onDone); } else { handleNid(piece);renderBoard();onDone(); }
+          return;
+        }
+        if(needPlace){
+          const cell=pickFreeCell(true, color);
+          if(cell)placeOnBoard(target,cell.r,cell.c);
+          G.pendCorpse=null;G.phase='select';
+        }
+        if (killedOnNid && piece.type !== 'chef') {
+          _aiNidBonusMove(piece, onDone);
+        } else {
+          handleNid(piece);renderBoard();onDone();
+        }
+      });
     });
   } else if(type==='dipl'){
     logMoveAction(piece,'dipl',target);
     removeFromBoard(target);
     animMove(piece,toR,toC).then(()=>{
-      if (checkSPCellCapture(piece,toR,toC)) return;
-      const cell=pickFreeCell(false, color);
-      if(cell)placeOnBoard(target,cell.r,cell.c);
-      handleNid(piece);renderBoard();onDone();
+      completeMoveAfterAura(piece,toR,toC,()=>{
+        const cell=pickFreeCell(false, color);
+        if(cell)placeOnBoard(target,cell.r,cell.c);
+        handleNid(piece);renderBoard();onDone();
+      });
     });
   } else if(type==='necro'){
     logMoveAction(piece,'necro',target);
     const acts = getActionsWithSP(piece);
     if (acts.resurrectMode) {
+      _animating=false; // no movement animation will clear the input lock
       const oldColor = target.color;
       target.color = piece.color;
       target.dead = false;
@@ -702,10 +707,11 @@ function execAIMove(mv,color,onDone){
     } else {
       removeFromBoard(target);
       animMove(piece,toR,toC).then(()=>{
-        if (checkSPCellCapture(piece,toR,toC)) return;
-        const cell=pickFreeCell(true);
-        if(cell)placeOnBoard(target,cell.r,cell.c);
-        handleNid(piece);renderBoard();onDone();
+        completeMoveAfterAura(piece,toR,toC,()=>{
+          const cell=pickFreeCell(true);
+          if(cell)placeOnBoard(target,cell.r,cell.c);
+          handleNid(piece);renderBoard();onDone();
+        });
       });
     }
   }
@@ -719,7 +725,9 @@ function _aiNidBonusMove(piece, onDone) {
   const chef = G.players[piece.color] ? G.players[piece.color].pieces.find(p=>p.type==='chef'&&!p.dead&&p.color===piece.color) : null;
   // Pour l'instant : choisir un mouvement aléatoire parmi les légaux
   const mv = legalMoves[Math.floor(Math.random() * legalMoves.length)];
+  const match=G;
   setTimeout(() => {
+    if (G !== match || match.over) return;
     animMove(piece, mv.r, mv.c).then(() => {
       handleNid(piece); renderBoard(); onDone();
     });

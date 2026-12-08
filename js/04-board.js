@@ -324,6 +324,7 @@ function animMove(piece,tr,tc) {
     _animating = true;
     const state=G, fromR=piece.r, fromC=piece.c;
     const applyMove=()=>{
+      if (G!==state || state.over) return; // callback from an abandoned match
       movePiece(piece,tr,tc);
       rememberMove(state,fromR,fromC,tr,tc);
       _animating=false;
@@ -331,21 +332,34 @@ function animMove(piece,tr,tc) {
     };
     const pe = document.getElementById('p'+piece.id);
     if (!pe) { applyMove(); return; }
+    const duration=Math.min(226,120+Math.max(Math.abs(tr-fromR),Math.abs(tc-fromC))*18);
+    pe.style.setProperty('--anim',duration+'ms');
     pe.classList.add('moving');
     const cs=getCellSize(), pos=_positionStyle(tr,tc,cs,0);
     pe.style.left=pos.left+'px';pe.style.top=pos.top+'px';
     sfxMove();
-    const settle=()=>{pe.classList.remove('moving');applyMove();};
+    const settle=()=>{
+      pe.classList.remove('moving');
+      if (G!==state || state.over) return;
+      sfxLand();
+      applyMove();
+    };
     const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    setTimeout(settle,reduced ? 0 : ANIM_MS+30);
+    setTimeout(settle,reduced ? 0 : duration+15);
   });
 }
-function boardShake() { const f=document.getElementById('bframe');if(!f)return;f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400); }
-function screenFlash(type) {
-  const d=document.createElement('div');d.className='cap-flash';
-  d.style.background=type==='queen'?'rgba(255,20,20,.25)':'rgba(128,80,255,.18)';
-  document.body.appendChild(d);setTimeout(()=>d.remove(),300);
+let impactTimer;
+function boardImpact(type) {
+  const frame=document.getElementById('bframe');
+  if (!frame) return;
+  if (type==='capture' && frame.dataset.impact==='queen') return;
+  clearTimeout(impactTimer);
+  frame.dataset.impact=type;
+  impactTimer=setTimeout(()=>delete frame.dataset.impact,260);
 }
+// Preserve call sites but never shake or flash the entire viewport.
+function boardShake() { boardImpact('capture'); }
+function screenFlash(type) { boardImpact(type==='queen'?'queen':'capture'); }
 function getPiecePos(piece) {
   const be=document.getElementById('board');if(!be)return null;
   const br=be.getBoundingClientRect(),cs=getCellSize(),view=logicalToView(piece.r,piece.c);

@@ -78,70 +78,44 @@ function checkSPTrigger() {
 }
 
 function launchSPAnimation() {
-  const targetR = Math.floor(Math.random() * 9);
-  const targetC = Math.floor(Math.random() * 9);
-  const spiralOrder = buildSpiralOrder();
-  const targetIdx = spiralOrder.findIndex(([r,c]) => r === targetR && c === targetC);
-
-  // Durée totale : 3000ms répartis sur ~60 frames + ralentissement final
-  const TOTAL_MS = 3000;
-  const FAST_FRAMES = 50;   // 50 frames rapides (50ms chacune = 2.5s)
-  const SLOW_FRAMES = targetIdx + 1; // frames finales pour s'arrêter sur la cible
-
-  // Délais : rapide au début (30ms), ralentit vers la fin (150ms)
-  const delays = [];
-  for (let i = 0; i < FAST_FRAMES; i++) delays.push(30);
-  const remainMs = TOTAL_MS - FAST_FRAMES * 30;
-  for (let i = 0; i < SLOW_FRAMES; i++) {
-    const p = i / Math.max(1, SLOW_FRAMES - 1);
-    delays.push(Math.round(30 + p * (remainMs / Math.max(1, SLOW_FRAMES) * 2.5)));
-  }
-
-  // Message dans info-phase
-  setInfoPhase(`<span class="sp-spin-msg">✨ Spirale du Super Pouvoir ✨</span>`);
+  const match=G;
+  const targetR=Math.floor(Math.random()*9), targetC=Math.floor(Math.random()*9);
+  const spiral=buildSpiralOrder();
+  const targetIdx=spiral.findIndex(([r,c])=>r===targetR && c===targetC);
+  const reduced=typeof window!=='undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const path=reduced ? [] : Array.from(new Set(Array.from({length:Math.min(7,targetIdx+1)},(_,i)=>
+    Math.round(i*targetIdx/Math.max(1,Math.min(7,targetIdx+1)-1)))))
+    .map(i=>spiral[i]).filter(([r,c])=>r!==targetR||c!==targetC);
+  // Only presentation changes: same random coordinates, grant and continuation.
+  match.spPaused=true;
+  _animating=true;
+  setInfoPhase('<span class="sp-spin-msg">✨ Une case se charge…</span>');
   sfxSPSpiral();
-
-  let frame = 0;
-  let lastCell = null;
-
-  // Injecter style highlight si absent
-  if (!document.getElementById('sp-spin-style')) {
-    const s = document.createElement('style');
-    s.id = 'sp-spin-style';
-    s.textContent = `.sp-hl{background:rgba(255,255,255,.85)!important;box-shadow:inset 0 0 0 2px #fff,0 0 18px rgba(255,255,255,.9),0 0 8px rgba(200,150,255,.8)!important;}`;
-    document.head.appendChild(s);
+  let active=null, i=0;
+  function paint(r,c) {
+    if (active) active.classList.remove('sp-hl');
+    active=document.getElementById(`cell-${r}-${c}`);
+    if (active) active.classList.add('sp-hl');
   }
-
+  function finish() {
+    if (active) active.classList.remove('sp-hl');
+    if (G!==match || match.over) return;
+    setInfoPhase('');
+    onSPLand(targetR,targetC);
+  }
   function step() {
-    if (G.over) { cleanup(); return; }
-    if (lastCell) lastCell.classList.remove('sp-hl');
-
-    const isLastPhase = frame >= FAST_FRAMES;
-    const localIdx = isLastPhase ? (frame - FAST_FRAMES) : (frame % spiralOrder.length);
-    const [r, c] = spiralOrder[localIdx % spiralOrder.length];
-    const cell = document.getElementById(`cell-${r}-${c}`);
-    if (cell) { cell.classList.add('sp-hl'); lastCell = cell; }
-
-    frame++;
-    const delay = delays[frame] || 150;
-
-    if (isLastPhase && (frame - FAST_FRAMES) >= SLOW_FRAMES) {
-      if (lastCell) lastCell.classList.remove('sp-hl');
-      const finalCell = document.getElementById(`cell-${targetR}-${targetC}`);
-      if (finalCell) {
-        finalCell.classList.add('sp-hl');
-        setTimeout(() => { finalCell.classList.remove('sp-hl'); cleanup(); onSPLand(targetR, targetC); }, 600);
-      } else { cleanup(); onSPLand(targetR, targetC); }
+    if (G!==match || match.over) {
+      if (active) active.classList.remove('sp-hl');
       return;
     }
-    setTimeout(step, delay);
+    if (i<path.length) {
+      paint(...path[i++]);
+      setTimeout(step,52+i*7);
+    } else {
+      paint(targetR,targetC);
+      setTimeout(finish,reduced ? 115 : 215);
+    }
   }
-
-  function cleanup() {
-    setInfoPhase('');
-    document.querySelectorAll('.sp-hl').forEach(c => c.classList.remove('sp-hl'));
-  }
-
   step();
 }
 
@@ -221,7 +195,11 @@ function onSPLand(r, c) {
   }
 }
 
-function showSPResult(piece, spType) {
+// Only the scheduled spiral resumes an already-counted turn. An aura
+// obtained by moving resumes the exact interrupted action instead.
+let _pendingSPResult = null;
+function showSPResult(piece, spType, continuation = _resumeAfterSP) {
+  _pendingSPResult = { match:G, continuation };
   const name = PNAME[piece.type];
   const col  = CCSS[piece.color];
   G.spPaused = true;
@@ -251,10 +229,12 @@ function showSPResult(piece, spType) {
 function closeSPResult() {
   const modal = document.getElementById('modal-sp-result');
   if (modal) modal.classList.add('hidden');
+  const pending = _pendingSPResult;
+  _pendingSPResult = null;
+  if (!pending || G !== pending.match || G.over) return;
   G.spPaused = false;
   _animating = false;
-  // Reprendre le tour là où finishTurn s'était arrêté
-  _resumeAfterSP();
+  pending.continuation();
 }
 
 function _resumeAfterSP() {
@@ -262,12 +242,12 @@ function _resumeAfterSP() {
   G.spPaused = false;
   _animating = false;
   G.spResuming = true; // flag : finishTurn ne doit pas refaire G.turn++
-  finishTurn();
-  G.spResuming = false;
+  const match=G;
+  try { finishTurn(); } finally { match.spResuming = false; }
 }
 
 // Vérifie si une case vide avec aura reçoit une pièce
-function checkSPCellCapture(piece, r, c) {
+function checkSPCellCapture(piece, r, c, continuation) {
   const key = `${r},${c}`;
   if (!G.spCells[key]) return false;
   delete G.spCells[key];
@@ -281,13 +261,14 @@ function checkSPCellCapture(piece, r, c) {
     const pn = `<b style="color:${pc}">${PNAME_SHORT[piece.type]} ${COLOR_FR[piece.color]}</b>`;
     const spLabel = SP_DESC[spType] ? SP_DESC[spType].split('!')[0] : spType;
     logMove({ color: pc, text: `✨ ${pn} obtient un super pouvoir : ${spLabel} !` });
-    // spPaused + _animating : bloque finishTurn jusqu'à closeSPResult → _resumeAfterSP
-    G.spPaused = true; _animating = true;
-    G.lastActor = cur(); // mémoriser qui vient de jouer avant que _resumeAfterSP avance
-    showSPResult(piece, spType);
-    return true; // signale à l'appelant de NE PAS appeler finishTurn
+    showSPResult(piece, spType, continuation);
+    return true; // attendre l'accusé de réception avant de compléter l'action
   }
   return false;
+}
+
+function completeMoveAfterAura(piece, r, c, continuation) {
+  if (!checkSPCellCapture(piece,r,c,continuation)) continuation();
 }
 
 // tickSPTurns — décrémente l'invincibilité uniquement quand la reine invincible joue elle-même

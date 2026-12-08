@@ -1,0 +1,1104 @@
+{
+  "base": "6b1df9ca838bcd546550868404c4e26df0f7a63d",
+  "limit": 96,
+  "virtualExpertClockStepMs": 48,
+  "engine": "baseline",
+  "scope": "all-AI, production-browser rules; exercised these paths with default powers + deterministic seed; visual/audio timers removed and modal accepted; no network or new mode",
+  "count": 2688,
+  "groups": {
+    "2-basic-homogene": {
+      "games": 512,
+      "finals": {
+        "winner": 484,
+        "animation-blocked": 22,
+        "cap": 6
+      },
+      "starterCounts": {
+        "yellow": 256,
+        "red": 256
+      },
+      "winnerBySeat": {
+        "yellow": 241,
+        "red": 243
+      },
+      "winsByStarter": {
+        "yellow>yellow": 123,
+        "red>red": 126,
+        "red>yellow": 118,
+        "yellow>red": 117
+      },
+      "starterWin": 249,
+      "winsByPolicy": {
+        "basic": 484
+      },
+      "seatPolicyCounts": {
+        "basic": 1024
+      },
+      "medianPlies": 23,
+      "p90Plies": 52,
+      "medianFirstCapture": 9,
+      "gamesWithoutCapture": 0,
+      "caps": 2870,
+      "boosts": 29,
+      "flags": {
+        "draws": 1121,
+        "drawsGames": 478,
+        "emptyDraws": 870,
+        "emptyDrawsGames": 438,
+        "livingGrants": 928,
+        "livingGrantsGames": 424,
+        "corpseGrants": 48,
+        "corpseGrantsGames": 39,
+        "chargeClaims": 725,
+        "chargeClaimsGames": 377,
+        "traps": 19,
+        "trapsGames": 19,
+        "animationBlocks": 22,
+        "animationBlocksGames": 22,
+        "skippedLaunch": 5,
+        "skippedLaunchGames": 1
+      },
+      "species": {
+        "militant": {
+          "opportunities": 14503,
+          "actions": 6775,
+          "attacks": 1287,
+          "taken": 1089,
+          "powers": 435,
+          "activatedActions": 702,
+          "powerOnlyActions": 327
+        },
+        "necromobile": {
+          "opportunities": 10007,
+          "actions": 2703,
+          "taken": 469,
+          "powers": 110,
+          "activatedActions": 62,
+          "powerOnlyActions": 47
+        },
+        "diplomate": {
+          "opportunities": 10943,
+          "actions": 1367,
+          "taken": 335,
+          "powers": 132,
+          "activatedActions": 86,
+          "powerOnlyActions": 24
+        },
+        "assassin": {
+          "opportunities": 8629,
+          "actions": 1703,
+          "attacks": 829,
+          "powers": 132,
+          "activatedActions": 245,
+          "taken": 262
+        },
+        "chef": {
+          "opportunities": 6993,
+          "actions": 1089,
+          "attacks": 281,
+          "taken": 484,
+          "powers": 65,
+          "activatedActions": 359
+        },
+        "reporter": {
+          "opportunities": 8240,
+          "actions": 1072,
+          "attacks": 473,
+          "taken": 257,
+          "powers": 102,
+          "activatedActions": 137
+        }
+      },
+      "movesBySpecies": {
+        "necromobile:move": 2613,
+        "militant:move": 5488,
+        "assassin:move": 874,
+        "diplomate:dipl": 94,
+        "assassin:kill": 829,
+        "reporter:move": 806,
+        "militant:kill": 1287,
+        "chef:kill": 281,
+        "reporter:reporter-kill": 266,
+        "diplomate:move": 1249,
+        "chef:move": 808,
+        "necromobile:necro": 90,
+        "diplomate:necro": 24
+      },
+      "blockedBy": {
+        "diplomate:necro": 22
+      },
+      "firstNestGames": 23,
+      "firstNestWins": 6,
+      "firstCaptureGames": 512,
+      "firstCaptureWins": 261,
+      "drawsPerGameWithDraw": 2.3451882845188283
+    },
+    "2-expert-vs-tactical": {
+      "games": 64,
+      "finals": {
+        "winner": 49,
+        "animation-blocked": 11,
+        "cap": 4
+      },
+      "starterCounts": {
+        "red": 32,
+        "yellow": 32
+      },
+      "winnerBySeat": {
+        "yellow": 28,
+        "red": 21
+      },
+      "winsByStarter": {
+        "red>yellow": 14,
+        "yellow>yellow": 14,
+        "yellow>red": 10,
+        "red>red": 11
+      },
+      "starterWin": 25,
+      "winsByPolicy": {
+        "expert": 36,
+        "tactical": 13
+      },
+      "seatPolicyCounts": {
+        "expert": 64,
+        "tactical": 64
+      },
+      "medianPlies": 29,
+      "p90Plies": 64,
+      "medianFirstCapture": 4,
+      "gamesWithoutCapture": 0,
+      "caps": 633,
+      "boosts": 152,
+      "flags": {
+        "draws": 191,
+        "drawsGames": 63,
+        "corpseGrants": 14,
+        "corpseGrantsGames": 13,
+        "traps": 14,
+        "trapsGames": 14,
+        "emptyDraws": 144,
+        "emptyDrawsGames": 55,
+        "livingGrants": 136,
+        "livingGrantsGames": 56,
+        "chargeClaims": 103,
+        "chargeClaimsGames": 44,
+        "animationBlocks": 11,
+        "animationBlocksGames": 11
+      },
+      "species": {
+        "militant": {
+          "opportunities": 2052,
+          "actions": 876,
+          "attacks": 369,
+          "taken": 317,
+          "powers": 53,
+          "activatedActions": 52,
+          "powerOnlyActions": 21
+        },
+        "necromobile": {
+          "opportunities": 1017,
+          "actions": 315,
+          "taken": 95,
+          "powers": 13,
+          "activatedActions": 23,
+          "powerOnlyActions": 19
+        },
+        "diplomate": {
+          "opportunities": 1375,
+          "actions": 167,
+          "taken": 56,
+          "powers": 15,
+          "activatedActions": 11,
+          "powerOnlyActions": 11
+        },
+        "reporter": {
+          "opportunities": 1001,
+          "actions": 323,
+          "attacks": 85,
+          "taken": 62,
+          "powers": 23,
+          "activatedActions": 56
+        },
+        "assassin": {
+          "opportunities": 904,
+          "actions": 255,
+          "attacks": 89,
+          "taken": 74,
+          "powers": 12,
+          "activatedActions": 12
+        },
+        "chef": {
+          "taken": 49,
+          "opportunities": 1327,
+          "actions": 365,
+          "attacks": 90,
+          "powers": 34,
+          "activatedActions": 210
+        }
+      },
+      "movesBySpecies": {
+        "necromobile:move": 130,
+        "militant:move": 507,
+        "militant:kill": 369,
+        "assassin:move": 166,
+        "assassin:kill": 89,
+        "diplomate:dipl": 102,
+        "necromobile:necro": 185,
+        "reporter:move": 310,
+        "diplomate:move": 54,
+        "chef:move": 275,
+        "chef:kill": 90,
+        "reporter:reporter-kill": 13,
+        "diplomate:necro": 11
+      },
+      "blockedBy": {
+        "diplomate:necro": 11
+      },
+      "firstNestGames": 24,
+      "firstNestWins": 10,
+      "firstCaptureGames": 64,
+      "firstCaptureWins": 31,
+      "drawsPerGameWithDraw": 3.0317460317460316
+    },
+    "2-tactical-homogene": {
+      "games": 512,
+      "finals": {
+        "animation-blocked": 107,
+        "winner": 387,
+        "cap": 16,
+        "no-survivor": 2
+      },
+      "starterCounts": {
+        "yellow": 256,
+        "red": 256
+      },
+      "winnerBySeat": {
+        "red": 182,
+        "yellow": 205
+      },
+      "winsByStarter": {
+        "yellow>red": 100,
+        "red>yellow": 111,
+        "yellow>yellow": 94,
+        "red>red": 82
+      },
+      "starterWin": 176,
+      "winsByPolicy": {
+        "tactical": 387
+      },
+      "seatPolicyCounts": {
+        "tactical": 1024
+      },
+      "medianPlies": 24,
+      "p90Plies": 53,
+      "medianFirstCapture": 4,
+      "gamesWithoutCapture": 4,
+      "caps": 4508,
+      "boosts": 759,
+      "flags": {
+        "draws": 1192,
+        "drawsGames": 470,
+        "livingGrants": 856,
+        "livingGrantsGames": 410,
+        "animationBlocks": 107,
+        "animationBlocksGames": 107,
+        "emptyDraws": 914,
+        "emptyDrawsGames": 419,
+        "chargeClaims": 684,
+        "chargeClaimsGames": 357,
+        "traps": 118,
+        "trapsGames": 118,
+        "corpseGrants": 106,
+        "corpseGrantsGames": 87,
+        "repeatStateGames": 3,
+        "skippedLaunch": 1,
+        "skippedLaunchGames": 1
+      },
+      "species": {
+        "militant": {
+          "opportunities": 13679,
+          "actions": 6165,
+          "attacks": 2820,
+          "taken": 2062,
+          "powers": 391,
+          "activatedActions": 489,
+          "powerOnlyActions": 198
+        },
+        "necromobile": {
+          "opportunities": 5031,
+          "actions": 1916,
+          "taken": 836,
+          "powers": 56,
+          "activatedActions": 79,
+          "powerOnlyActions": 61
+        },
+        "diplomate": {
+          "opportunities": 8972,
+          "actions": 1774,
+          "taken": 424,
+          "powers": 139,
+          "activatedActions": 146,
+          "powerOnlyActions": 108
+        },
+        "assassin": {
+          "opportunities": 5156,
+          "actions": 1517,
+          "taken": 514,
+          "attacks": 600,
+          "powers": 103,
+          "activatedActions": 244
+        },
+        "chef": {
+          "opportunities": 7276,
+          "actions": 2141,
+          "attacks": 690,
+          "powers": 145,
+          "taken": 391,
+          "activatedActions": 954
+        },
+        "reporter": {
+          "opportunities": 5247,
+          "actions": 1606,
+          "attacks": 398,
+          "taken": 430,
+          "powers": 128,
+          "activatedActions": 277
+        }
+      },
+      "movesBySpecies": {
+        "necromobile:move": 856,
+        "militant:move": 3345,
+        "militant:kill": 2820,
+        "diplomate:dipl": 1276,
+        "chef:move": 1451,
+        "chef:kill": 690,
+        "diplomate:necro": 108,
+        "necromobile:necro": 1060,
+        "reporter:move": 1544,
+        "assassin:move": 917,
+        "diplomate:move": 390,
+        "assassin:kill": 600,
+        "reporter:reporter-kill": 62
+      },
+      "blockedBy": {
+        "diplomate:necro": 107
+      },
+      "firstNestGames": 184,
+      "firstNestWins": 87,
+      "firstCaptureGames": 508,
+      "firstCaptureWins": 209,
+      "drawsPerGameWithDraw": 2.5361702127659576
+    },
+    "2-tactical-vs-basic": {
+      "games": 256,
+      "finals": {
+        "winner": 227,
+        "animation-blocked": 27,
+        "cap": 2
+      },
+      "starterCounts": {
+        "yellow": 128,
+        "red": 128
+      },
+      "winnerBySeat": {
+        "red": 109,
+        "yellow": 118
+      },
+      "winsByStarter": {
+        "yellow>red": 58,
+        "red>yellow": 59,
+        "red>red": 51,
+        "yellow>yellow": 59
+      },
+      "starterWin": 110,
+      "winsByPolicy": {
+        "basic": 83,
+        "tactical": 144
+      },
+      "seatPolicyCounts": {
+        "tactical": 256,
+        "basic": 256
+      },
+      "medianPlies": 18,
+      "p90Plies": 39,
+      "medianFirstCapture": 6,
+      "gamesWithoutCapture": 0,
+      "caps": 1378,
+      "boosts": 103,
+      "flags": {
+        "draws": 405,
+        "drawsGames": 213,
+        "emptyDraws": 312,
+        "emptyDrawsGames": 188,
+        "livingGrants": 296,
+        "livingGrantsGames": 165,
+        "chargeClaims": 227,
+        "chargeClaimsGames": 135,
+        "animationBlocks": 27,
+        "animationBlocksGames": 27,
+        "corpseGrants": 24,
+        "corpseGrantsGames": 21,
+        "traps": 13,
+        "trapsGames": 13
+      },
+      "species": {
+        "militant": {
+          "opportunities": 5628,
+          "actions": 2257,
+          "attacks": 758,
+          "taken": 465,
+          "powers": 116,
+          "activatedActions": 178,
+          "powerOnlyActions": 82
+        },
+        "necromobile": {
+          "opportunities": 3584,
+          "actions": 1113,
+          "taken": 253,
+          "powers": 28,
+          "activatedActions": 53,
+          "powerOnlyActions": 37
+        },
+        "diplomate": {
+          "opportunities": 3790,
+          "actions": 693,
+          "taken": 178,
+          "powers": 46,
+          "activatedActions": 35,
+          "powerOnlyActions": 28
+        },
+        "reporter": {
+          "opportunities": 2818,
+          "actions": 588,
+          "attacks": 126,
+          "taken": 117,
+          "powers": 58,
+          "activatedActions": 127
+        },
+        "assassin": {
+          "opportunities": 2878,
+          "actions": 555,
+          "attacks": 311,
+          "taken": 153,
+          "powers": 41,
+          "activatedActions": 73
+        },
+        "chef": {
+          "opportunities": 2680,
+          "actions": 482,
+          "attacks": 183,
+          "taken": 227,
+          "powers": 31,
+          "activatedActions": 131
+        }
+      },
+      "movesBySpecies": {
+        "necromobile:move": 754,
+        "militant:move": 1499,
+        "assassin:kill": 311,
+        "militant:kill": 758,
+        "diplomate:dipl": 394,
+        "chef:move": 299,
+        "chef:kill": 183,
+        "necromobile:necro": 359,
+        "diplomate:move": 271,
+        "reporter:move": 533,
+        "diplomate:necro": 28,
+        "assassin:move": 244,
+        "reporter:reporter-kill": 55
+      },
+      "blockedBy": {
+        "diplomate:necro": 27
+      },
+      "firstNestGames": 54,
+      "firstNestWins": 16,
+      "firstCaptureGames": 256,
+      "firstCaptureWins": 134,
+      "drawsPerGameWithDraw": 1.9014084507042253
+    },
+    "4-basic-homogene": {
+      "games": 512,
+      "finals": {
+        "animation-blocked": 157,
+        "cap": 82,
+        "winner": 273
+      },
+      "starterCounts": {
+        "yellow": 128,
+        "green": 128,
+        "red": 128,
+        "blue": 128
+      },
+      "winnerBySeat": {
+        "red": 67,
+        "blue": 87,
+        "green": 56,
+        "yellow": 63
+      },
+      "winsByStarter": {
+        "yellow>red": 10,
+        "green>red": 23,
+        "red>blue": 22,
+        "blue>green": 17,
+        "blue>yellow": 18,
+        "yellow>green": 17,
+        "blue>blue": 21,
+        "green>yellow": 15,
+        "green>green": 12,
+        "yellow>blue": 23,
+        "green>blue": 21,
+        "red>green": 10,
+        "red>red": 17,
+        "red>yellow": 15,
+        "blue>red": 17,
+        "yellow>yellow": 15
+      },
+      "starterWin": 65,
+      "winsByPolicy": {
+        "basic": 273
+      },
+      "seatPolicyCounts": {
+        "basic": 2048
+      },
+      "medianPlies": 63,
+      "p90Plies": 96,
+      "medianFirstCapture": 6,
+      "gamesWithoutCapture": 0,
+      "caps": 10355,
+      "boosts": 13,
+      "flags": {
+        "draws": 2934,
+        "drawsGames": 512,
+        "livingGrants": 2378,
+        "livingGrantsGames": 512,
+        "animationBlocks": 157,
+        "animationBlocksGames": 157,
+        "emptyDraws": 1659,
+        "emptyDrawsGames": 494,
+        "corpseGrants": 418,
+        "corpseGrantsGames": 281,
+        "chargeClaims": 1521,
+        "chargeClaimsGames": 488,
+        "traps": 83,
+        "trapsGames": 78,
+        "skippedLaunch": 49,
+        "skippedLaunchGames": 4,
+        "spDoubleAdvance": 1,
+        "spDoubleAdvanceGames": 1
+      },
+      "species": {
+        "militant": {
+          "opportunities": 32043,
+          "actions": 17219,
+          "attacks": 6241,
+          "taken": 5149,
+          "powers": 1349,
+          "activatedActions": 2080,
+          "powerOnlyActions": 798
+        },
+        "necromobile": {
+          "opportunities": 19697,
+          "actions": 4453,
+          "taken": 1598,
+          "powers": 329,
+          "activatedActions": 260,
+          "powerOnlyActions": 209
+        },
+        "diplomate": {
+          "opportunities": 24989,
+          "actions": 2787,
+          "powers": 338,
+          "activatedActions": 294,
+          "powerOnlyActions": 165,
+          "taken": 976
+        },
+        "assassin": {
+          "opportunities": 19878,
+          "actions": 4004,
+          "attacks": 2122,
+          "taken": 880,
+          "powers": 287,
+          "activatedActions": 403
+        },
+        "reporter": {
+          "opportunities": 20154,
+          "actions": 2892,
+          "attacks": 1667,
+          "taken": 700,
+          "powers": 298,
+          "activatedActions": 391
+        },
+        "chef": {
+          "opportunities": 12843,
+          "actions": 1900,
+          "taken": 1170,
+          "attacks": 325,
+          "powers": 195,
+          "activatedActions": 653
+        }
+      },
+      "movesBySpecies": {
+        "necromobile:move": 3736,
+        "militant:move": 10978,
+        "militant:kill": 6241,
+        "assassin:move": 1882,
+        "reporter:move": 1942,
+        "assassin:kill": 2122,
+        "chef:move": 1575,
+        "diplomate:necro": 165,
+        "diplomate:move": 2288,
+        "necromobile:necro": 717,
+        "diplomate:dipl": 334,
+        "chef:kill": 325,
+        "reporter:reporter-kill": 950
+      },
+      "blockedBy": {
+        "diplomate:necro": 157
+      },
+      "firstNestGames": 33,
+      "firstNestWins": 6,
+      "firstCaptureGames": 512,
+      "firstCaptureWins": 79,
+      "drawsPerGameWithDraw": 5.73046875
+    },
+    "4-expert-vs-tactical": {
+      "games": 64,
+      "finals": {
+        "winner": 39,
+        "cap": 9,
+        "animation-blocked": 16
+      },
+      "starterCounts": {
+        "green": 16,
+        "yellow": 16,
+        "red": 16,
+        "blue": 16
+      },
+      "winnerBySeat": {
+        "yellow": 12,
+        "red": 12,
+        "green": 11,
+        "blue": 4
+      },
+      "winsByStarter": {
+        "green>yellow": 3,
+        "yellow>red": 2,
+        "red>green": 4,
+        "blue>red": 4,
+        "yellow>green": 4,
+        "green>blue": 1,
+        "blue>yellow": 2,
+        "red>red": 4,
+        "green>red": 2,
+        "blue>green": 1,
+        "green>green": 2,
+        "yellow>yellow": 3,
+        "red>yellow": 4,
+        "blue>blue": 2,
+        "red>blue": 1
+      },
+      "starterWin": 11,
+      "winsByPolicy": {
+        "expert": 18,
+        "tactical": 21
+      },
+      "seatPolicyCounts": {
+        "expert": 64,
+        "tactical": 192
+      },
+      "medianPlies": 53,
+      "p90Plies": 96,
+      "medianFirstCapture": 4,
+      "gamesWithoutCapture": 0,
+      "caps": 1410,
+      "boosts": 84,
+      "flags": {
+        "draws": 316,
+        "drawsGames": 64,
+        "emptyDraws": 184,
+        "emptyDrawsGames": 60,
+        "livingGrants": 229,
+        "livingGrantsGames": 62,
+        "corpseGrants": 56,
+        "corpseGrantsGames": 34,
+        "chargeClaims": 153,
+        "chargeClaimsGames": 58,
+        "traps": 44,
+        "trapsGames": 32,
+        "animationBlocks": 16,
+        "animationBlocksGames": 16,
+        "spDoubleAdvance": 1,
+        "spDoubleAdvanceGames": 1
+      },
+      "species": {
+        "militant": {
+          "opportunities": 3424,
+          "actions": 1571,
+          "attacks": 927,
+          "taken": 628,
+          "powers": 142,
+          "activatedActions": 177,
+          "powerOnlyActions": 68
+        },
+        "necromobile": {
+          "opportunities": 1132,
+          "actions": 565,
+          "taken": 246,
+          "powers": 21,
+          "activatedActions": 17,
+          "powerOnlyActions": 12
+        },
+        "assassin": {
+          "opportunities": 1276,
+          "actions": 327,
+          "attacks": 189,
+          "taken": 150,
+          "powers": 13,
+          "activatedActions": 16
+        },
+        "diplomate": {
+          "opportunities": 1699,
+          "actions": 336,
+          "taken": 172,
+          "powers": 33,
+          "activatedActions": 17,
+          "powerOnlyActions": 17
+        },
+        "reporter": {
+          "opportunities": 1483,
+          "actions": 395,
+          "attacks": 105,
+          "taken": 119,
+          "powers": 33,
+          "activatedActions": 43
+        },
+        "chef": {
+          "opportunities": 1475,
+          "actions": 440,
+          "attacks": 189,
+          "taken": 149,
+          "powers": 43,
+          "activatedActions": 188
+        }
+      },
+      "movesBySpecies": {
+        "militant:move": 644,
+        "militant:kill": 927,
+        "necromobile:necro": 439,
+        "reporter:move": 366,
+        "assassin:kill": 189,
+        "diplomate:move": 62,
+        "diplomate:dipl": 257,
+        "assassin:move": 138,
+        "reporter:reporter-kill": 29,
+        "chef:move": 251,
+        "chef:kill": 189,
+        "necromobile:move": 126,
+        "diplomate:necro": 17
+      },
+      "blockedBy": {
+        "diplomate:necro": 16
+      },
+      "firstNestGames": 37,
+      "firstNestWins": 5,
+      "firstCaptureGames": 64,
+      "firstCaptureWins": 10,
+      "drawsPerGameWithDraw": 4.9375
+    },
+    "4-tactical-homogene": {
+      "games": 512,
+      "finals": {
+        "winner": 277,
+        "animation-blocked": 187,
+        "cap": 43,
+        "no-survivor": 4,
+        "blocked": 1
+      },
+      "starterCounts": {
+        "yellow": 128,
+        "green": 128,
+        "red": 128,
+        "blue": 128
+      },
+      "winnerBySeat": {
+        "red": 67,
+        "yellow": 66,
+        "blue": 72,
+        "green": 72
+      },
+      "winsByStarter": {
+        "yellow>red": 20,
+        "green>yellow": 18,
+        "red>blue": 18,
+        "red>yellow": 22,
+        "blue>green": 25,
+        "blue>red": 22,
+        "yellow>green": 16,
+        "yellow>yellow": 14,
+        "green>red": 15,
+        "blue>blue": 17,
+        "green>green": 18,
+        "blue>yellow": 12,
+        "yellow>blue": 22,
+        "red>red": 10,
+        "green>blue": 15,
+        "red>green": 13
+      },
+      "starterWin": 59,
+      "winsByPolicy": {
+        "tactical": 277
+      },
+      "seatPolicyCounts": {
+        "tactical": 2048
+      },
+      "medianPlies": 47,
+      "p90Plies": 90,
+      "medianFirstCapture": 4,
+      "gamesWithoutCapture": 0,
+      "caps": 9936,
+      "boosts": 495,
+      "flags": {
+        "draws": 2220,
+        "drawsGames": 512,
+        "emptyDraws": 1251,
+        "emptyDrawsGames": 470,
+        "livingGrants": 1677,
+        "livingGrantsGames": 508,
+        "corpseGrants": 377,
+        "corpseGrantsGames": 233,
+        "chargeClaims": 1085,
+        "chargeClaimsGames": 448,
+        "traps": 248,
+        "trapsGames": 203,
+        "animationBlocks": 187,
+        "animationBlocksGames": 187,
+        "skippedLaunch": 1,
+        "skippedLaunchGames": 1,
+        "spDoubleAdvance": 2,
+        "spDoubleAdvanceGames": 2
+      },
+      "species": {
+        "militant": {
+          "opportunities": 24397,
+          "actions": 10829,
+          "attacks": 6587,
+          "taken": 4310,
+          "powers": 930,
+          "activatedActions": 1087,
+          "powerOnlyActions": 410
+        },
+        "necromobile": {
+          "opportunities": 8761,
+          "actions": 4534,
+          "taken": 1852,
+          "powers": 180,
+          "activatedActions": 204,
+          "powerOnlyActions": 158
+        },
+        "diplomate": {
+          "opportunities": 12698,
+          "actions": 2660,
+          "taken": 1146,
+          "powers": 281,
+          "activatedActions": 207,
+          "powerOnlyActions": 191
+        },
+        "assassin": {
+          "opportunities": 9113,
+          "actions": 1911,
+          "attacks": 1041,
+          "taken": 1052,
+          "powers": 184,
+          "activatedActions": 199
+        },
+        "chef": {
+          "opportunities": 10023,
+          "actions": 3369,
+          "attacks": 1684,
+          "taken": 1112,
+          "powers": 251,
+          "activatedActions": 1185
+        },
+        "reporter": {
+          "opportunities": 9736,
+          "actions": 2432,
+          "attacks": 624,
+          "taken": 800,
+          "powers": 228,
+          "activatedActions": 378
+        }
+      },
+      "movesBySpecies": {
+        "necromobile:move": 962,
+        "militant:move": 4242,
+        "militant:kill": 6587,
+        "necromobile:necro": 3572,
+        "diplomate:dipl": 2017,
+        "chef:kill": 1684,
+        "assassin:kill": 1041,
+        "reporter:move": 2220,
+        "chef:move": 1685,
+        "assassin:move": 870,
+        "diplomate:move": 452,
+        "diplomate:necro": 191,
+        "reporter:reporter-kill": 212
+      },
+      "blockedBy": {
+        "diplomate:necro": 187
+      },
+      "firstNestGames": 311,
+      "firstNestWins": 51,
+      "firstCaptureGames": 512,
+      "firstCaptureWins": 84,
+      "drawsPerGameWithDraw": 4.3359375
+    },
+    "4-tactical-vs-basic": {
+      "games": 256,
+      "finals": {
+        "winner": 138,
+        "cap": 31,
+        "animation-blocked": 86,
+        "blocked": 1
+      },
+      "starterCounts": {
+        "yellow": 64,
+        "green": 64,
+        "red": 64,
+        "blue": 64
+      },
+      "winnerBySeat": {
+        "yellow": 47,
+        "blue": 35,
+        "green": 29,
+        "red": 27
+      },
+      "winsByStarter": {
+        "yellow>yellow": 11,
+        "green>yellow": 12,
+        "blue>blue": 15,
+        "yellow>blue": 7,
+        "red>yellow": 14,
+        "blue>yellow": 10,
+        "yellow>green": 11,
+        "red>blue": 9,
+        "blue>red": 6,
+        "green>blue": 4,
+        "red>green": 5,
+        "green>green": 6,
+        "red>red": 6,
+        "yellow>red": 8,
+        "blue>green": 7,
+        "green>red": 7
+      },
+      "starterWin": 38,
+      "winsByPolicy": {
+        "basic": 92,
+        "tactical": 46
+      },
+      "seatPolicyCounts": {
+        "basic": 768,
+        "tactical": 256
+      },
+      "medianPlies": 54,
+      "p90Plies": 96,
+      "medianFirstCapture": 5,
+      "gamesWithoutCapture": 0,
+      "caps": 4688,
+      "boosts": 55,
+      "flags": {
+        "draws": 1278,
+        "drawsGames": 256,
+        "emptyDraws": 715,
+        "emptyDrawsGames": 246,
+        "livingGrants": 1042,
+        "livingGrantsGames": 256,
+        "chargeClaims": 647,
+        "chargeClaimsGames": 240,
+        "corpseGrants": 168,
+        "corpseGrantsGames": 115,
+        "animationBlocks": 86,
+        "animationBlocksGames": 86,
+        "traps": 55,
+        "trapsGames": 53,
+        "skippedLaunch": 4,
+        "skippedLaunchGames": 3,
+        "spDoubleAdvance": 3,
+        "spDoubleAdvanceGames": 3
+      },
+      "species": {
+        "militant": {
+          "opportunities": 14237,
+          "actions": 7412,
+          "attacks": 3054,
+          "taken": 2120,
+          "powers": 552,
+          "activatedActions": 731,
+          "powerOnlyActions": 275
+        },
+        "necromobile": {
+          "opportunities": 7862,
+          "actions": 2437,
+          "powers": 162,
+          "activatedActions": 263,
+          "powerOnlyActions": 213,
+          "taken": 832
+        },
+        "diplomate": {
+          "opportunities": 10524,
+          "taken": 439,
+          "actions": 1219,
+          "powers": 154,
+          "activatedActions": 114,
+          "powerOnlyActions": 92
+        },
+        "assassin": {
+          "opportunities": 7651,
+          "actions": 1441,
+          "attacks": 827,
+          "taken": 436,
+          "powers": 135,
+          "activatedActions": 157
+        },
+        "reporter": {
+          "opportunities": 7750,
+          "actions": 1058,
+          "attacks": 502,
+          "taken": 352,
+          "powers": 112,
+          "activatedActions": 143
+        },
+        "chef": {
+          "opportunities": 5147,
+          "taken": 578,
+          "actions": 1045,
+          "attacks": 305,
+          "powers": 95,
+          "activatedActions": 400
+        }
+      },
+      "movesBySpecies": {
+        "necromobile:move": 1253,
+        "militant:move": 4358,
+        "militant:kill": 3054,
+        "necromobile:necro": 1184,
+        "assassin:kill": 827,
+        "reporter:move": 767,
+        "reporter:reporter-kill": 291,
+        "diplomate:move": 709,
+        "chef:kill": 305,
+        "diplomate:dipl": 418,
+        "assassin:move": 614,
+        "chef:move": 740,
+        "diplomate:necro": 92
+      },
+      "blockedBy": {
+        "diplomate:necro": 86
+      },
+      "firstNestGames": 85,
+      "firstNestWins": 8,
+      "firstCaptureGames": 256,
+      "firstCaptureWins": 41,
+      "drawsPerGameWithDraw": 4.9921875
+    }
+  }
+}

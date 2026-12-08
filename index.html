@@ -113,7 +113,7 @@
   </div>
 
   <section class="match-entry" aria-label="Partie contre l’ordinateur">
-    <p>Protège ta Reine. Élimine la Reine adverse.</p>
+    <p>Protège ta Reine. Capture ou encercle la Reine adverse.</p>
     <button class="btn-resume" id="btn-resume" style="display:none" type="button" onclick="resumeGame()">Reprendre la partie</button>
     <button class="btn-play standard-play" type="button" onclick="startMenuGame()">⚔️ JOUER</button>
     <button class="btn-play solo-preview-play" type="button" onclick="startPreviewGame()">Nouvelle partie</button>
@@ -356,24 +356,24 @@
       <button class="modal-close" onclick="hideModal('sound')">✕</button>
     </div>
     <div class="modal-body sound-modal-body">
-      <label class="sound-toggle-row" onclick="toggleMusic()">
-        <div class="sound-toggle-info">
+      <button type="button" class="sound-toggle-row" role="switch" aria-checked="true" onclick="toggleMusic()">
+        <span class="sound-toggle-info">
           <span class="sound-toggle-icon">🎵</span>
           <span class="sound-toggle-label">Musique</span>
-        </div>
-        <div class="sound-toggle-track" id="sound-track-music">
-          <div class="sound-toggle-thumb"></div>
-        </div>
-      </label>
-      <label class="sound-toggle-row" onclick="toggleSFX()">
-        <div class="sound-toggle-info">
+        </span>
+        <span class="sound-toggle-track" id="sound-track-music">
+          <span class="sound-toggle-thumb"></span>
+        </span>
+      </button>
+      <button type="button" class="sound-toggle-row" role="switch" aria-checked="true" onclick="toggleSFX()">
+        <span class="sound-toggle-info">
           <span class="sound-toggle-icon">💥</span>
           <span class="sound-toggle-label">Bruitages</span>
-        </div>
-        <div class="sound-toggle-track" id="sound-track-sfx">
-          <div class="sound-toggle-thumb"></div>
-        </div>
-      </label>
+        </span>
+        <span class="sound-toggle-track" id="sound-track-sfx">
+          <span class="sound-toggle-thumb"></span>
+        </span>
+      </button>
     </div>
   </div>
 </div>

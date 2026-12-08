@@ -66,9 +66,7 @@ function elimPlayer(loserColor, killerColor) {
   G.order = G.order.filter(c => c !== loserColor);
   if (G.idx >= G.order.length) G.idx = 0;
   if (loserColor === G.human) {
-    G.over = true; if (_aiTimer) clearTimeout(_aiTimer);
-    clearSave();
-    setTimeout(() => {
+    resolveSoloMatch(false, 700, () => {
       sfxDefeat();
       setText('etitle','DÉFAITE');
       document.getElementById('etitle').style.cssText = 'background:linear-gradient(135deg,#6A0010,#FF3050,#6A0010);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-family:"Cinzel Decorative",serif;font-size:2.2rem;';
@@ -81,7 +79,7 @@ function elimPlayer(loserColor, killerColor) {
       setText('ewinner','');
       setText('end-turns', _gameTurns); setText('end-caps', _gameCaps);
       showScreen('end');
-    }, 700);
+    });
   }
 }
 
@@ -243,9 +241,9 @@ function eliminateTrapped(color, killerColor) {
   G.order = G.order.filter(c => c !== color);
   if (G.idx >= G.order.length) G.idx = 0;
   if (G.labActive === color) { G.labActive = null; G.labExtra = -1; }
+  if (!G.over && color !== G.human && G.order.length > 1 && typeof sfxEncirclement==='function') sfxEncirclement();
   if (color === G.human) {
-    G.over = true; if (_aiTimer) clearTimeout(_aiTimer);
-    setTimeout(() => {
+    resolveSoloMatch(false, 700, () => {
       sfxDefeat();
       setText('etitle', 'DÉFAITE');
       document.getElementById('etitle').style.cssText = 'background:linear-gradient(135deg,#6A0010,#FF3050,#6A0010);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-family:"Cinzel Decorative",serif;font-size:2.2rem;';
@@ -255,7 +253,7 @@ function eliminateTrapped(color, killerColor) {
       if (ewinnerEl) ewinnerEl.innerHTML = '';
       setText('end-turns', _gameTurns); setText('end-caps', _gameCaps);
       showScreen('end');
-    }, 700);
+    });
   }
 }
 
@@ -269,13 +267,26 @@ function checkWin() {
   return false;
 }
 
-function endGame(winner) {
+// The outcome is final before the animation delay. Reloading must not restore
+// a finished game, and an old callback must not touch the next match or the menu.
+function resolveSoloMatch(won, delay, present) {
   if (G.over) return;
-  G.over = true; if(_aiTimer)clearTimeout(_aiTimer);
+  const match=G;
+  match.over=true;
+  if (_aiTimer) clearTimeout(_aiTimer);
+  _aiTimer=null;
   stopBGM();
+  if (won) recordWin(); else recordLoss();
   setTimeout(()=>{
-    const hw = winner&&G.players[winner]&&G.players[winner].human;
-    if (hw) { sfxVictory(); launchVictoryParticles(); recordWin(); } else { sfxDefeat(); recordLoss(); }
+    if (G !== match || document.getElementById('s-game')?.classList.contains('hidden')) return;
+    present();
+  },delay);
+}
+
+function endGame(winner) {
+  const hw = !!(winner&&G.players[winner]&&G.players[winner].human);
+  resolveSoloMatch(hw, 400, ()=>{
+    if (hw) { sfxVictory(); launchVictoryParticles(); } else { sfxDefeat(); }
     setText('etitle', hw?'VICTOIRE !':'DÉFAITE');
     document.getElementById('etitle').style.cssText = `background:linear-gradient(135deg,${hw?'#3010A0,#9050FF,#3010A0':'#6A0010,#FF3050,#6A0010'});-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-family:'Cinzel Decorative',serif;font-size:2.2rem;`;
     document.getElementById('ecrown').innerHTML = hw
@@ -289,7 +300,7 @@ function endGame(winner) {
       : '';
     setText('end-turns',_gameTurns); setText('end-caps',_gameCaps);
     showScreen('end');
-  },400);
+  });
 }
 
 function launchVictoryParticles() {
@@ -420,18 +431,19 @@ function doMove(piece,r,c){
   _animating=true;
   animMove(piece,r,c).then(()=>{
     recordQueenMove(piece, fromR, fromC, r, c);
-    if (checkSPCellCapture(piece,r,c)) return; // SP déclenché → _resumeAfterSP appellera finishTurn
     tickSPTurns(piece);
-    if (piece.type==='reporter'){
-      const sp = G.spPieces[piece.id];
-      if (sp && sp.type === 'area-kill') {
-        execReporterAreaKill(piece);
-        handleNid(piece); G.sel=null; renderBoard(); finishTurn(); return;
+    completeMoveAfterAura(piece,r,c,()=>{
+      if (piece.type==='reporter'){
+        const sp = G.spPieces[piece.id];
+        if (sp && sp.type === 'area-kill') {
+          execReporterAreaKill(piece);
+          handleNid(piece); G.sel=null; renderBoard(); finishTurn(); return;
+        }
+        const rts=getRepAdj(piece);
+        if (rts.length>0) { G.phase='reporter-choose'; G.repTargets=rts; G.sel=piece; renderBoard(); updateTurnUI(); return; }
       }
-      const rts=getRepAdj(piece);
-      if (rts.length>0) { G.phase='reporter-choose'; G.repTargets=rts; G.sel=piece; renderBoard(); updateTurnUI(); return; }
-    }
-    handleNid(piece); G.sel=null; renderBoard(); finishTurn();
+      handleNid(piece); G.sel=null; renderBoard(); finishTurn();
+    });
   });
 }
 
@@ -513,10 +525,11 @@ function doDipl(piece,victim,toR,toC){
   logMoveAction(piece, 'dipl', victim);
   removeFromBoard(victim); _animating=true;
   animMove(piece,toR,toC).then(()=>{
-    if (checkSPCellCapture(piece,toR,toC)) return;
-    G.pendDisp=victim; G.phase='place-dipl';
-    showInfoText('🐛 Déplacement', 'Placez la pièce sur une case vide.', '#888');
-    renderBoard(); updateTurnUI();
+    completeMoveAfterAura(piece,toR,toC,()=>{
+      G.pendDisp=victim; G.phase='place-dipl';
+      showInfoText('🐛 Déplacement', 'Placez la pièce sur une case vide.', '#888');
+      renderBoard(); updateTurnUI();
+    });
   });
 }
 
@@ -547,10 +560,11 @@ function doNecro(piece,corpse,toR,toC){
   logMoveAction(piece, 'necro', corpse);
   removeFromBoard(corpse); _animating=true;
   animMove(piece,toR,toC).then(()=>{
-    if (checkSPCellCapture(piece,toR,toC)) return;
-    G.pendDisp=corpse; G.phase='place-necro';
-    showInfoText('💀 Déplacement de dépouille', 'Placez la dépouille sur une case libre du plateau.', '#888');
-    renderBoard(); updateTurnUI();
+    completeMoveAfterAura(piece,toR,toC,()=>{
+      G.pendDisp=corpse; G.phase='place-necro';
+      showInfoText('💀 Déplacement de dépouille', 'Placez la dépouille sur une case libre du plateau.', '#888');
+      renderBoard(); updateTurnUI();
+    });
   });
 }
 

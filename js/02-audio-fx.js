@@ -11,7 +11,7 @@
 let _audioCtx = null;
 function getACtx() {
   if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (_audioCtx.state === 'suspended') _audioCtx.resume();
+  if (_audioCtx.state === 'suspended') _audioCtx.resume().catch(()=>{});
   return _audioCtx;
 }
 function tone(freq, type, vol, dur, attack = .015) {
@@ -28,30 +28,32 @@ function tone(freq, type, vol, dur, attack = .015) {
     osc.start(t); osc.stop(t + dur + .05);
   } catch(e) {}
 }
-function sfxSelect()   { tone(500,'square',.06,.07); setTimeout(()=>tone(700,'square',.04,.06),40); }
-function sfxMove()     { tone(380,'triangle',.08,.09); setTimeout(()=>tone(480,'triangle',.055,.07),55); }
-function sfxCapture()  {
-  tone(180,'sawtooth',.18,.06,.005);
-  setTimeout(()=>tone(120,'sawtooth',.14,.1,.005),30);
-  setTimeout(()=>tone(80,'square',.1,.18,.01),60);
-  setTimeout(()=>tone(1200,'square',.06,.04,.003),10);
+// Distinct short confirmations. Timers recheck the user's mute setting.
+function playMotif(notes) {
+  if (_sfxMuted) return;
+  for (const [offset,freq,type,vol,duration] of notes) {
+    if (offset) setTimeout(()=>tone(freq,type,vol,duration),offset);
+    else tone(freq,type,vol,duration);
+  }
 }
-function sfxQueenKill(){
-  tone(200,'sawtooth',.22,.08,.004);
-  setTimeout(()=>tone(140,'sawtooth',.18,.12,.005),25);
-  setTimeout(()=>tone(80,'square',.15,.22,.01),50);
-  setTimeout(()=>tone(1400,'square',.1,.05,.003),8);
-  setTimeout(()=>tone(900,'square',.08,.08,.005),60);
-  setTimeout(()=>tone(400,'triangle',.12,.3,.02),100);
+function sfxSelect() { tone(450,'triangle',.046,.055); }
+function sfxMove() { tone(350,'triangle',.055,.066); }
+function sfxLand() { tone(510,'triangle',.068,.091); }
+function sfxCapture() {
+  playMotif([[0,170,'triangle',.13,.115],[34,290,'sine',.075,.088]]);
 }
-function sfxDefeat()  { [330,280,220,180].forEach((f,i)=>setTimeout(()=>tone(f,'sawtooth',.14,.16,.025),i*150)); }
-function sfxVictory() { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,'square',.15,.35),i*110)); }
-function sfxNid()     { tone(880,'square',.1,.09); setTimeout(()=>tone(1100,'triangle',.12,.18),80); }
-function sfxStart()   { tone(261,'triangle',.1,.12); setTimeout(()=>tone(392,'triangle',.1,.12),120); setTimeout(()=>tone(523,'triangle',.14,.25),240); }
+function sfxQueenKill() {
+  playMotif([[0,136,'triangle',.15,.20],[75,204,'triangle',.11,.22],[142,306,'sine',.085,.27]]);
+}
+function sfxEncirclement() {
+  playMotif([[0,330,'triangle',.075,.08],[68,260,'sine',.08,.09],[140,171,'triangle',.10,.14]]);
+}
+function sfxDefeat()  { playMotif([330,280,220].map((f,i)=>[i*110,f,'triangle',.09,.19])); }
+function sfxVictory() { playMotif([523,659,784,1047].map((f,i)=>[i*85,f,'triangle',.10,i===3?.31:.17])); }
+function sfxNid() { playMotif([[0,660,'sine',.08,.12],[82,990,'triangle',.078,.19]]); }
+function sfxStart() { playMotif([[0,261,'triangle',.075,.12],[95,392,'triangle',.08,.20]]); }
 function sfxSPSpiral() {
-  // Montée rapide puis descente — arpège magique sur 3s
-  const notes = [523,659,784,1047,1319,1047,784,659,523,440,523,659,784];
-  notes.forEach((f,i) => setTimeout(() => tone(f,'sine',.07,.18,.01), i * 220));
+  playMotif([523,659,784,1047].map((f,i)=>[i*95,f,'sine',.07,.15]));
 }
 
 function sfxGhostResurrect() {
@@ -98,8 +100,14 @@ function openSoundModal() {
 function updateSoundModal() {
   const trackMusic = document.getElementById('sound-track-music');
   const trackSfx   = document.getElementById('sound-track-sfx');
-  if (trackMusic) trackMusic.classList.toggle('on', !_muted);
-  if (trackSfx)   trackSfx.classList.toggle('on', !_sfxMuted);
+  if (trackMusic) {
+    trackMusic.classList.toggle('on', !_muted);
+    trackMusic.closest('[role="switch"]')?.setAttribute('aria-checked', String(!_muted));
+  }
+  if (trackSfx) {
+    trackSfx.classList.toggle('on', !_sfxMuted);
+    trackSfx.closest('[role="switch"]')?.setAttribute('aria-checked', String(!_sfxMuted));
+  }
   // Icône bouton son : toujours 🔊 (l'état est visible dans la modale)
   const btnGame = document.getElementById('snd-btn-game');
   const btnMenu = document.getElementById('snd-btn');
@@ -168,39 +176,45 @@ function initAmbientParticles() {
    [FX] — Système de particules d'explosion
    ═══════════════════════════════════════════ */
 const FX = {
-  cv:null, ctx:null, pts:[], rings:[],
+  cv:null, ctx:null, pts:[], rings:[], raf:null,
   init() {
     this.cv = document.getElementById('c-fx');
+    if (!this.cv) return;
     this.cv.width = innerWidth; this.cv.height = innerHeight;
     addEventListener('resize', () => { this.cv.width = innerWidth; this.cv.height = innerHeight; });
-    this.loop();
+  },
+  requestFrame() {
+    if (this.cv && this.raf===null) this.raf=requestAnimationFrame(()=>this.loop());
   },
   spawn(x, y, color) {
+    if (!this.cv || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    this.requestFrame();
     const cs = { yellow:'#F0C030', green:'#30D060', blue:'#4090FF', red:'#FF3050' };
     const c = cs[color] || '#B080FF';
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 14; i++) {
       const a = Math.random()*Math.PI*2, sp = Math.random()*7+3, size = Math.random()*4+1.5;
       this.pts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:size,life:1,decay:.028+Math.random()*.025,c,type:'circ'});
     }
-    for (let i = 0; i < 8; i++) {
-      const a = (i/8)*Math.PI*2, sp = 6+Math.random()*5;
+    for (let i = 0; i < 4; i++) {
+      const a = (i/4)*Math.PI*2, sp = 6+Math.random()*5;
       this.pts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:2.5,life:1,decay:.045,c:'#FFFFFF',type:'star'});
     }
     this.rings.push({x,y,r:4,maxR:getCellSize()*1.4,life:1,c,speed:3.5});
   },
   spawnQueen(x, y, color) {
+    if (!this.cv || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     this.spawn(x, y, color);
     const cs = { yellow:'#FFE060', green:'#60FF90', blue:'#80C0FF', red:'#FF8090' };
     const c = cs[color] || '#FFFFFF';
-    for (let i = 0; i < 20; i++) {
-      const a = Math.random()*Math.PI*2, sp = Math.random()*14+6;
+    for (let i = 0; i < 10; i++) {
+      const a = Math.random()*Math.PI*2, sp = Math.random()*8+4;
       this.pts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:Math.random()*6+2,life:1,decay:.018+Math.random()*.015,c,type:'circ'});
     }
     this.rings.push({x,y,r:4,maxR:getCellSize()*2.8,life:1,c:'#FFFFFF',speed:5});
     this.rings.push({x,y,r:4,maxR:getCellSize()*2,life:1,c,speed:4});
   },
   loop() {
-    requestAnimationFrame(() => this.loop());
+    this.raf=null;
     const ctx = this.ctx || (this.ctx = this.cv.getContext('2d'));
     ctx.clearRect(0, 0, this.cv.width, this.cv.height);
     for (let i = this.rings.length-1; i >= 0; i--) {
@@ -222,6 +236,7 @@ const FX = {
       }
     }
     ctx.globalAlpha = 1;
+    if (this.rings.length || this.pts.length) this.requestFrame();
   }
 };
 
