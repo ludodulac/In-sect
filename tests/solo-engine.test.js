@@ -9,7 +9,7 @@ function runtime(){
   const context=vm.createContext({window,document:{getElementById(){return null;}},
     localStorage:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)},
     setTimeout(){return 1},clearTimeout(){},console});
-  for(const name of ['01-core','rules-engine','05-rules','06-ai'])
+  for(const name of ['01-core','rules-engine','05-rules','06-ai','07-powers'])
     vm.runInContext(fs.readFileSync('js/'+name+'.js','utf8'),context);
   const run=s=>vm.runInContext(s,context);
   run(`
@@ -103,4 +103,68 @@ test('expert simulates the chosen fly swarm without erasing its corpses or touch
       applyMoveToState(a,{type:'reporter-kill',piece:G.board[2][1],target:G.board[4][2],toR:3,toC:2,isOrtho:true});
       return a.board[4][2].dead && !G.board[4][2].dead && a.board[3][2].id===1;
     })()`),true);
+});
+
+test('expert treats a fly reply as lethal even without a direct-line capture',()=>{
+  const h=runtime();
+  h.run(`
+    function isInvincible(){return false;}
+    const vulnerable=G.players.yellow.pieces[0], attacker=G.players.red.pieces[1];
+    attacker.type='reporter'; G.board[attacker.r][attacker.c]=null;
+    attacker.r=0;attacker.c=5;G.board[0][5]=attacker;
+    _aiDeadline=Infinity;
+  `);
+  assert.equal(h.run('isQueenThreatened("yellow")'),false);
+  assert.equal(h.run(`minimaxScore({piece:G.players.yellow.pieces[1],type:'move',toR:3,toC:1},'yellow')`),-1000000);
+});
+
+test('expert simulation applies the same default fly swarm as live AI',()=>{
+  const h=runtime();
+  h.run('function isInvincible(){return false;}');
+  assert.equal(h.run(`(()=>{const a=cloneState();
+      applyMoveToState(a,{type:'move',piece:G.board[2][1],toR:3,toC:2});
+      return a.board[4][2].dead && !G.board[4][2].dead;
+    })()`),true);
+});
+
+test('expert recognizes a sole Nid extra reply in duel, not the existing second move or a third colony',()=>{
+  const h=runtime();
+  assert.equal(h.run(`(()=>{const state=cloneState(), q=state.players.yellow.pieces[0];
+    state.board[q.r][q.c]=null; q.r=4;q.c=4;state.board[4][4]=q;
+    if(!hasNidFollowUp(state,'yellow')) return false;
+    G.labActive='yellow'; G.labExtra=1;
+    if(hasNidFollowUp(state,'yellow')) return false;
+    G.labExtra=-1;
+    if(!hasNidFollowUp(state,'yellow')) return false;
+    G.order.push('green');
+    return !hasNidFollowUp(state,'yellow');
+  })()`),true);
+});
+
+test('expert never compares quick fallback scores with examined position scores',()=>{
+  const h=runtime();
+  assert.equal(h.run(`(()=>{
+    const p=G.players.yellow.pieces[0], a={piece:p,type:'move',toR:1,toC:3}, b={piece:p,type:'move',toR:1,toC:4};
+    const now=Date.now;
+    try {
+      let ticks=0;
+      Date.now=()=>[0,1,1200][Math.min(ticks++,2)];
+      getAllMoves=()=>[a,b];
+      scoreAIMove=m=>m===a?200:10;
+      minimaxScore=()=>-500;
+      return aiLevel3('yellow')===a;
+    } finally { Date.now=now; }
+  })()`),true);
+});
+
+test('expert restores the live board even when generating a simulated reply throws',()=>{
+  const h=runtime();
+  assert.equal(h.run(`(()=>{
+    const board=G.board, players=G.players;
+    getAllMoves=()=>{throw new Error('test');};
+    try { getMovesFromState(cloneState(),'red'); } catch (e) {
+      return e.message==='test' && G.board===board && G.players===players;
+    }
+    return false;
+  })()`),true);
 });

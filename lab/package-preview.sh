@@ -11,7 +11,7 @@ mkdir -p "$tmp/IN-SECT-solo/js"
 cd "$base"
 destdir=$tmp/IN-SECT-solo
 cp style.css tuto.css tuto.js manifest.json ./*.webp insect.mp3 "$destdir/"
-cp js/0[1-8]-*.js js/solo-drill.js js/rules-engine.js "$destdir/js/"
+cp js/0[1-8]-*.js js/solo-drill.js js/match-guide.js js/rules-engine.js "$destdir/js/"
 # Make the packaged standalone file open the tested profile immediately.
 # The repository's default index and multiplayer files are unchanged by this export.
 sed "s/new URLSearchParams(location.search).get('mode') === 'solo-preview'/true/" index.html > "$destdir/index.html"
@@ -19,7 +19,8 @@ cat > "$destdir/LIRE.txt" <<'TXT'
 IN-SECT : aperçu expérimental solo
 1. Décompresser l’archive entière dans un dossier.
 2. Sur ordinateur, ouvrir index.html dans Chrome ou Edge.
-3. « Essayer un coup » lance l’exercice ; « Nouvelle partie » lance un duel solo.
+3. « Nouvelle partie » lance le vrai duel immédiatement. Le tutoriel, la couleur,
+   les difficultés et le jeu à quatre colonies restent dans les options.
 
 Pas de compte ni d’envoi de données par cet aperçu. Un navigateur peut limiter
 les sauvegardes quand un fichier est ouvert directement. Pour tester la reprise

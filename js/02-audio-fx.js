@@ -66,6 +66,11 @@ function sfxGhostResurrect() {
   }, 620);
 }
 
+function saveSoundPreferences() {
+  lsSet('insect_music_muted', _muted ? '1' : '0');
+  lsSet('insect_sfx_muted', _sfxMuted ? '1' : '0');
+}
+
 function toggleMute() {
   // Cycle : 🔊 tout ON → 🎵 sfx OFF → 🔇 tout OFF → 🔊 (bouton menu)
   if (!_muted && !_sfxMuted) {
@@ -80,6 +85,7 @@ function toggleMute() {
     playBGM();
     updateSndBtn('🔊');
   }
+  saveSoundPreferences();
 }
 
 // Ouvre la modal son (depuis le jeu)
@@ -104,6 +110,7 @@ function updateSoundModal() {
 // Bascule uniquement la musique
 function toggleMusic() {
   _muted = !_muted;
+  saveSoundPreferences();
   if (_muted) stopBGM(); else playBGM();
   updateSoundModal();
   updateSndBtn('🔊');
@@ -112,6 +119,7 @@ function toggleMusic() {
 // Bascule uniquement les bruitages
 function toggleSFX() {
   _sfxMuted = !_sfxMuted;
+  saveSoundPreferences();
   updateSoundModal();
   updateSndBtn('🔊');
 }

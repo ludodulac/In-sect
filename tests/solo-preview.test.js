@@ -68,6 +68,7 @@ test('browser preview: local resources only, tutorial, play and resumable turn',
     if(process.env.INSECT_SCREENSHOT_DIR)
       await page.screenshot({path:process.env.INSECT_SCREENSHOT_DIR+'/IN-SECT-menu-solo.png'});
 
+    await page.getByText('Options de la partie',{exact:true}).click();
     await page.getByRole('button',{name:'Apprendre à jouer'}).click();
     assert.equal(await page.locator('#modal-tuto').evaluate(e=>e.classList.contains('hidden')),false);
     await page.locator('#modal-tuto .modal-close').click();

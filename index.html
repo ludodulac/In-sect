@@ -95,7 +95,7 @@
         </div>
         <button class="menu-score-reset" id="menu-score-reset" onclick="resetScore()">↺</button>
       </div>
-      <button class="menu-sound" id="snd-btn" onclick="openSoundModal()">🔊</button>
+      <button class="menu-sound" id="snd-btn" aria-label="Réglages audio" onclick="openSoundModal()">🔊</button>
     </div>
   </div>
 
@@ -112,19 +112,17 @@
     <div class="status-badge free" id="status-badge" onclick="doShare()" style="cursor:pointer">🆓 Gratuit</div>
   </div>
 
-  <section class="solo-preview-panel" aria-label="Accès rapide au jeu solo">
-    <p>APERÇU SOLO · Contre l’ordinateur, sans compte.</p>
+  <section class="match-entry" aria-label="Partie contre l’ordinateur">
+    <p>Protège ta Reine. Élimine la Reine adverse.</p>
     <button class="btn-resume" id="btn-resume" style="display:none" type="button" onclick="resumeGame()">Reprendre la partie</button>
-    <button class="solo-learn" type="button" onclick="openTuto()">Apprendre à jouer</button>
-    <button class="solo-learn" type="button" onclick="openSoloDrill()">Essayer un coup</button>
+    <button class="btn-play standard-play" type="button" onclick="startMenuGame()">⚔️ JOUER</button>
+    <button class="btn-play solo-preview-play" type="button" onclick="startPreviewGame()">Nouvelle partie</button>
   </section>
 
-  <!-- Miniature animée du plateau selon le mode sélectionné -->
-  <div class="mode-preview" id="mode-preview"></div>
-
-  <!-- Zone de configuration -->
-  <div class="menu-config">
-
+  <details class="match-options">
+    <summary>Options de la partie</summary>
+    <div class="mode-preview" id="mode-preview"></div>
+    <div class="menu-config">
     <!-- Choix du mode -->
     <div class="mode-row">
       <button class="mbtn sel" id="mbtn-1" onclick="selMode(1)">
@@ -161,10 +159,12 @@
       <button class="ailbtn"     id="ailbtn-3" onclick="selAI(3)"><span class="aln">Expert</span></button>
     </div>
 
-    <button class="btn-play standard-play" onclick="tryStartGame()">⚔️ JOUER</button>
-    <button class="btn-play solo-preview-play" type="button" onclick="startPreviewGame()">Nouvelle partie</button>
-
-  </div>
+      <div class="solo-preview-panel" aria-label="Aides facultatives">
+        <button class="solo-learn" type="button" onclick="openTuto()">Apprendre à jouer</button>
+        <button class="solo-learn" type="button" onclick="openSoloDrill()">Essayer un coup</button>
+      </div>
+    </div>
+  </details>
 
   <!-- Navigation bas de page -->
   <div class="bottom-nav">
@@ -187,8 +187,8 @@
     </div>
     <div class="topbar-btns">
       <div class="tdot" id="tdot"></div>
-      <button class="btn-mini" onclick="showModal('rules')">📜</button>
-      <button class="btn-mini" id="snd-btn-game" onclick="openSoundModal()">🔊</button>
+      <button class="btn-mini" type="button" aria-label="Règles" onclick="showModal('rules')">📜</button>
+      <button class="btn-mini" id="snd-btn-game" aria-label="Réglages audio" onclick="openSoundModal()">🔊</button>
     </div>
   </div>
 
@@ -198,7 +198,12 @@
       <span class="bpe-name" id="bpe-name"></span>
       <span class="bpe-arrow">▾</span>
     </button>
-    <div id="action-capsule"></div>
+    <div id="action-capsule" role="status"></div>
+  </div>
+
+  <div id="match-guide" class="match-guide" hidden>
+    <span id="match-instruction" aria-live="polite"></span>
+    <button id="match-guide-toggle" type="button" aria-label="Conseils pendant la partie" aria-pressed="true" onclick="toggleMatchGuide()">?</button>
   </div>
 
   <!-- MODAL — Explication de la pièce / Nid / SP -->
@@ -215,7 +220,6 @@
   <!-- ÉCHIQUIER -->
   <div class="bwrap">
     <div class="bframe" id="bframe"><div id="board"></div></div>
-    <div id="action-capsule"></div>
   </div>
 
   <!-- ZONE BAS : tour + SP + log des coups -->
@@ -262,7 +266,7 @@
     REJOUER → tryStartGame()
   -->
   <button class="btn-primary"   onclick="tryStartGame()">🔄 REJOUER</button>
-  <button class="btn-replay"    onclick="openReplayModal()">⏪ Revoir les derniers coups</button>
+  <button class="btn-replay" type="button" onclick="openReplayModal()">⏪ Revoir les derniers coups</button>
   <button class="btn-secondary" onclick="goMenu()">🏠 Retour au menu</button>
 </div>
 
@@ -453,6 +457,7 @@
 <script src="js/01-core.js"></script>
 <script src="js/02-audio-fx.js"></script>
 <script src="js/03-nav-menu.js"></script>
+<script src="js/match-guide.js"></script>
 <script src="js/04-board.js"></script>
 <script src="js/rules-engine.js"></script>
 <script src="js/05-rules.js"></script>

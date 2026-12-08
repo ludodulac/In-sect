@@ -346,10 +346,11 @@ function applyMoveToState(state, mv) {
   };
   if(mv.type==='move' || mv.type==='reporter-kill'){
     move();
-    if(mv.type==='reporter-kill'){
+    if(piece.type==='reporter'){
       const victims=INSECT_RULES.getRepAdj(board,piece);
+      const isOrtho=mv.type==='reporter-kill'?mv.isOrtho:chooseReporterSwarm(victims);
       for(const row of victims){
-        if(row.ortho!==mv.isOrtho || row.p.dead || row.p.color===piece.color || isInvincible(row.p)) continue;
+        if(row.ortho!==isOrtho || row.p.dead || row.p.color===piece.color || isInvincible(row.p)) continue;
         row.p.dead=true;
         if(row.p.type==='chef') loseQueen(row.p);
       }
@@ -427,6 +428,27 @@ function evalState(state, color) {
   return score;
 }
 
+// The target marker of a reporter action is one member of its swarm.
+function isQueenCapture(move, victimColor = null) {
+  return (move.type === 'kill' || move.type === 'reporter-kill') &&
+    move.target?.type === 'chef' && (!victimColor || move.target.color === victimColor);
+}
+
+// Shared by live AI execution and the simulation; preserve the live default
+// (orthogonal enemy queen first, then diagonal queen, then largest swarm).
+function chooseReporterSwarm(targets) {
+  if (targets.some(t => t.ortho && t.p.type === 'chef')) return true;
+  if (targets.some(t => !t.ortho && t.p.type === 'chef')) return false;
+  return targets.filter(t => t.ortho).length >= targets.length / 2;
+}
+
+function hasNidFollowUp(state, color) {
+  const occupying = state.board[LAB.r][LAB.c];
+  return G.order.length === 2 && occupying?.type === 'chef' &&
+    !occupying.dead && occupying.color === color &&
+    (G.labActive !== color || G.labExtra === -1);
+}
+
 // Récupère les mouvements possibles depuis un état cloné (sans modifier G)
 function getMovesFromState(state, color) {
   // Swap temporaire de G, executer getAllMoves, restaurer
@@ -434,11 +456,12 @@ function getMovesFromState(state, color) {
   const savedBoard = G.board;
   G.players = state.players;
   G.board = state.board;
-  let moves;
-  try { moves = getAllMoves(color); } catch(e) { moves = []; }
-  G.players = savedPlayers;
-  G.board = savedBoard;
-  return moves;
+  try {
+    return getAllMoves(color);
+  } finally {
+    G.players = savedPlayers;
+    G.board = savedBoard;
+  }
 }
 
 // Depth-3 : depuis un état donné, quel est mon meilleur coup suivant ?
@@ -451,7 +474,7 @@ function myBestFollowUp(state, myColor, limit) {
   let best = -Infinity;
   for (const { mv } of scored.slice(0, limit)) {
     if (Date.now() > _aiDeadline) break; // budget de temps dépassé : on s'arrête proprement
-    if (mv.type === 'kill' && mv.target && mv.target.type === 'chef') return 1000000;
+    if (isQueenCapture(mv)) return 1000000;
     const state3 = cloneState(state);
     applyMoveToState(state3, mv);
     const e = evalState(state3, myColor);
@@ -471,14 +494,21 @@ function minimaxScore(mv, myColor, alpha = -Infinity) {
   applyMoveToState(state1, mv);
 
   // Si j'ai tué la reine ennemie → score maximal immédiat
-  if (mv.type === 'kill' && mv.target.type === 'chef') return 1000000;
+  if (isQueenCapture(mv)) return 1000000;
 
   // 2. Trouver la meilleure réponse de chaque adversaire vivant
   let worstForMe = evalState(state1, myColor);
-  const opponents = G.order.filter(c => c !== myColor && G.players[c] && G.players[c].alive);
+  const ownQueen = state1.players[myColor].pieces.find(p=>p.type==='chef' && !p.dead && p.color===myColor);
+  // A move with a forced own follow-up at the Sacred Nest does not expose
+  // the queen to an immediate enemy reply. Deeper turn cycles are approximate.
+  if (hasNidFollowUp(state1,myColor)) return worstForMe;
+  const opponents = G.order.filter(c => c !== myColor && state1.players[c]?.alive);
   for (const opp of opponents) {
     const oppMoves = getMovesFromState(state1, opp);
     if (!oppMoves.length) continue;
+    // A queen capture takes precedence over the shallow move shortlist and
+    // material score, including a fly's swarm after it moves.
+    if (ownQueen && oppMoves.some(reply => isQueenCapture(reply, myColor))) return -1000000;
 
     // 8 réponses adverses plausibles, évaluées superficiellement d'abord
     const oppScored = oppMoves.map(omv => ({ omv, s: scoreAIMove(omv, opp) }));
@@ -513,72 +543,32 @@ function aiLevel3(color){
   // l'appareil, quel que soit le nombre de pièces/coups en jeu.
   _aiDeadline = Date.now() + 1200;
 
-  // Priorité ABSOLUE : tuer la Reine ennemie si possible.
-  const queenKill = all.find(mv => (mv.type==='kill'||mv.type==='reporter-kill') && mv.target && mv.target.type==='chef');
+  const queenKill = all.find(mv => isQueenCapture(mv));
   if (queenKill) return queenKill;
 
-  // Priorité 2 : sauver sa propre reine si menacée
-  const queenThreatened = isQueenThreatened(color);
-  if (queenThreatened) {
-    const chef = G.players[color].pieces.find(p=>p.type==='chef'&&!p.dead);
-    if (chef) {
-      const escapes = all.filter(mv =>
-        mv.piece.type==='chef' && mv.type==='move' && countThreatsTo(mv.toR, mv.toC, color)===0
-      );
-      if (escapes.length) {
-        // Tri préalable par heuristique rapide → meilleur élagage alpha
-        const ordered=escapes.map(mv=>({mv,score:scoreAIMove(mv,color)})).sort((a,b)=>b.score-a.score);
-        let alpha = -Infinity;
-        const scored = ordered.map(({mv}) => {
-          const s = Date.now() < _aiDeadline ? minimaxScore(mv, color, alpha) : scoreAIMove(mv, color);
-          if (s > alpha) alpha = s;
-          return { mv, s };
-        });
-        scored.sort((a,b) => b.s - a.s);
-        return scored[0].mv;
+  // Fast scores order exploration only. They are in different units than
+  // simulated position scores and must not win merely because time ran out.
+  const preOrdered = all.map(mv=>({mv,score:scoreAIMove(mv,color)})).sort((a,b)=>b.score-a.score);
+  const lastQ = G.queenMovHistory?.[color];
+  const pers = _aiPersonalities[color] || 'opportunist';
+  let best = null, bestScore = -Infinity;
+  for (const {mv} of preOrdered.slice(0,15)) {
+    if (Date.now() >= _aiDeadline) break;
+    // With move-specific bonuses, pruning with the already adjusted root
+    // score is unsafe. Current search caps replies and root moves instead.
+    let score = minimaxScore(mv,color);
+    if (score > -1000000) {
+      if (lastQ && mv.piece.type==='chef' && mv.type==='move') {
+        const reversal = `${mv.toR},${mv.toC}->${mv.piece.r},${mv.piece.c}`;
+        if (lastQ.last === reversal) score -= 600;
       }
+      if (pers==='aggressive' && mv.type==='kill') score += 100;
+      if (pers==='defensive' && mv.piece.type==='chef' && mv.toR===LAB.r && mv.toC===LAB.c) score += 200;
+      if (pers==='manipulator' && (mv.type==='dipl'||mv.type==='necro')) score += 120;
     }
+    if (score > bestScore) { best = mv; bestScore = score; }
   }
-
-  // Filtre : la Reine ne va jamais sur une case menacée (move OU kill) sauf dernier recours
-  const safe = all.filter(mv =>
-    !(mv.piece.type==='chef' && countThreatsTo(mv.toR, mv.toC, color) > 0)
-  );
-
-  // Pénalité : éviter de répéter le dernier coup de la reine
-  const lastQ = G.queenMovHistory && G.queenMovHistory[color];
-  const pool = safe.length ? safe : all;
-
-  // Tri préalable des coups par heuristique rapide : les coups déjà prometteurs
-  // sont testés en premier, ce qui muscle l'élagage alpha sur les coups suivants.
-  const preOrdered=pool.map(mv=>({mv,score:scoreAIMove(mv,color)})).sort((a,b)=>b.score-a.score).map(row=>row.mv);
-
-  // Seuls les MAX_DEEP meilleurs coups (déjà triés) reçoivent l'analyse complète
-  // profondeur 3 ; les autres gardent leur score heuristique rapide. Combiné à
-  // la deadline, ça borne totalement le temps de calcul de ce tour.
-  const MAX_DEEP = 15;
-
-  let alpha = -Infinity;
-  const scored = preOrdered.map((mv, i) => {
-    const canGoDeep = i < MAX_DEEP && Date.now() < _aiDeadline;
-    const raw = canGoDeep ? minimaxScore(mv, color, alpha) : scoreAIMove(mv, color);
-    if (raw > alpha) alpha = raw;
-    let s = raw;
-    // Pénalité aller-retour reine
-    if (lastQ && mv.piece.type==='chef' && mv.type==='move') {
-      const reversal = `${mv.toR},${mv.toC}->${mv.piece.r},${mv.piece.c}`;
-      if (lastQ.last === reversal) s -= 600;
-    }
-    // Bonus personnalité
-    const pers = _aiPersonalities[color] || 'opportunist';
-    if (pers==='aggressive' && mv.type==='kill') s += 100;
-    if (pers==='defensive' && mv.piece.type==='chef' && mv.toR===LAB.r && mv.toC===LAB.c) s += 200;
-    if (pers==='manipulator' && (mv.type==='dipl'||mv.type==='necro')) s += 120;
-    return { mv, s };
-  });
-
-  scored.sort((a,b) => b.s - a.s);
-  return scored[0].mv;
+  return best || preOrdered[0].mv;
 }
 
 // Choisit une case libre pour placer une dépouille (IA)
@@ -653,13 +643,7 @@ function execAIMove(mv,color,onDone){
       if(piece.type==='reporter'){
         const rts=getRepAdj(piece);
         if(rts.length>0){
-          const hasQueenOrtho = rts.some(t=>t.ortho && t.p.type==='chef');
-          const hasQueenDiag  = rts.some(t=>!t.ortho && t.p.type==='chef');
-          let isOrtho;
-          if (hasQueenOrtho) isOrtho = true;
-          else if (hasQueenDiag) isOrtho = false;
-          else { const orthoCount=rts.filter(t=>t.ortho).length; isOrtho=orthoCount>=rts.filter(t=>!t.ortho).length; }
-          execReporterNueeAI(piece,isOrtho,color,onDone);return;
+          execReporterNueeAI(piece,chooseReporterSwarm(rts),color,onDone);return;
         }
       }
       handleNid(piece);renderBoard();onDone();

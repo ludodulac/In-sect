@@ -49,6 +49,10 @@ function openSoloPreview() {
 
 function startPreviewGame() {
   if (!window.INSECT_SOLO_PREVIEW) return;
+  startMenuGame();
+}
+
+function startMenuGame() {
   if (hasSave() && !window.confirm('Une partie est sauvegardée. La remplacer par une nouvelle ?')) return;
   tryStartGame();
 }

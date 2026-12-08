@@ -135,6 +135,8 @@ function isOnlineSession() {
 document.addEventListener('DOMContentLoaded', () => {
   if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) initAmbientParticles();
   FX.init();
+  _muted = lsGet('insect_music_muted') === '1';
+  _sfxMuted = lsGet('insect_sfx_muted') === '1';
   if (!window.INSECT_SOLO_PREVIEW) initBGM();
   preloadPieceSprites();
   if (window.INSECT_SOLO_PREVIEW) {
@@ -167,8 +169,4 @@ function splashEnter() {
   selMode(1); selCol('yellow'); selAI(1);
   updateModePreview(1);
   updateStatusBar();
-  if (!lsGet('insect_tuto_seen')) {
-    lsSet('insect_tuto_seen', '1');
-    setTimeout(() => openTuto(), 600);
-  }
 }

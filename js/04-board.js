@@ -187,8 +187,10 @@ function renderBoard() {
   }
   if (G.phase === 'nid-bonus' && G._nidBonusMoves) for (const m of G._nidBonusMoves) hl[`${m.r},${m.c}`] = 'vm';
   if (G.phase === 'reporter-choose') for (const t of G.repTargets) hl[`${t.r},${t.c}`] = t.ortho ? 'vrep-o' : 'vrep-d';
-  if (G.phase === 'place-corpse' || G.phase === 'place-necro' || G.phase === 'place-dipl' || G.phase === 'place-resurrect') {
-    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) if (!G.board[r][c] || G.board[r][c].dead) hl[`${r},${c}`] = 'vplace';
+  if (isPlacementPhase(G.phase)) {
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+      if (placementHint(G.phase,G.board[r][c],r===LAB.r && c===LAB.c)) hl[`${r},${c}`] = 'vplace';
+    }
   }
   for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
     const cell = document.getElementById(`cell-${r}-${c}`); if (!cell) continue;
@@ -199,7 +201,8 @@ function renderBoard() {
     const hcls = hl[`${r},${c}`] || '';
     const selcls = (G.sel&&G.sel.r===r&&G.sel.c===c&&G.phase==='select') ? 'sc' : '';
     const spAura = (G.spCells && G.spCells[`${r},${c}`]) ? 'sp-aura' : '';
-    cell.className = `cell ${base} ${hcls} ${selcls} ${spAura}`.trim();
+    const last = lastMoveHint(G,r,c);
+    cell.className = `cell ${base} ${hcls} ${selcls} ${spAura} ${last}`.trim();
   }
   const allPieces = [];
   for (const c of G.order) for (const p of G.players[c].pieces) allPieces.push(p);
@@ -265,7 +268,9 @@ function updateTurnUI() {
     'reporter-choose':'🪰 Choisissez : ortho 🔴 ou diag 🟠',
     'nid-bonus':'👑 Quittez le Nid Sacré — choisissez votre case',
   };
-  setInfoPhase(phases[G.phase] || '');
+  const inlineGuide = pl?.human && !(rt && rt.isOnline()) && matchGuideEnabled();
+  setInfoPhase(inlineGuide ? '' : (phases[G.phase] || ''));
+  updateMatchGuide(G, pl);
 }
 
 let _pieceExplainTitle = '';
@@ -317,13 +322,22 @@ function placeOnBoard(piece,r,c) { piece.r=r;piece.c=c;bset(r,c,piece); }
 function animMove(piece,tr,tc) {
   return new Promise(res => {
     _animating = true;
+    const state=G, fromR=piece.r, fromC=piece.c;
+    const applyMove=()=>{
+      movePiece(piece,tr,tc);
+      rememberMove(state,fromR,fromC,tr,tc);
+      _animating=false;
+      res();
+    };
     const pe = document.getElementById('p'+piece.id);
-    if (!pe) { movePiece(piece,tr,tc);_animating=false;res();return; }
+    if (!pe) { applyMove(); return; }
     pe.classList.add('moving');
     const cs=getCellSize(), pos=_positionStyle(tr,tc,cs,0);
     pe.style.left=pos.left+'px';pe.style.top=pos.top+'px';
     sfxMove();
-    setTimeout(()=>{pe.classList.remove('moving');movePiece(piece,tr,tc);_animating=false;res();},ANIM_MS+30);
+    const settle=()=>{pe.classList.remove('moving');applyMove();};
+    const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(settle,reduced ? 0 : ANIM_MS+30);
   });
 }
 function boardShake() { const f=document.getElementById('bframe');if(!f)return;f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400); }

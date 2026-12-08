@@ -1,0 +1,13 @@
+# IN-SECT : prise en main du jeu original
+
+Repères documentaires vérifiés le 8 décembre 2026. C'est une comparaison des produits présentés par leurs éditeurs ou plateformes, pas un test de jouabilité ni une estimation de leur succès.
+
+| Référence | Ce que la source montre | À appliquer à IN-SECT, sans changer ses règles |
+| --- | --- | --- |
+| [Hive, BlueLine Games sur Steam](https://store.steampowered.com/app/251210/) | L'adaptation garde les déplacements propres à chaque insecte et propose de jouer contre l'ordinateur ou à deux sur le même appareil. | Mettre **Jouer contre l’IA** au premier plan sur l’écran d’entrée ; garder les autres choix existants accessibles. Présenter un pouvoir à la sélection de l’insecte, pas tout le bestiaire avant le premier coup. Ni copier le nombre de difficultés ni ajouter de modes. |
+| [Onitama, adaptation Board Game Arena](https://en.boardgamearena.com/gamepanel?game=onitama) | Une carte visible indique les déplacements immédiats ; les deux façons de gagner sont distinguées dans les règles. | Au premier tour, demander de toucher un insecte puis une case réellement autorisée, sans bloquer les autres coups légaux. Montrer les destinations calculées par le moteur, le pouvoir en une phrase et, à part, le rappel des conditions de victoire propres à IN-SECT. |
+| [Othello Let’s Go, Studio Amateur sur Steam](https://store.steampowered.com/app/1256490/Othello_Let_s_Go/) et [guide Reversi de BGA Studio](https://doc.studio.boardgamearena.com/get-started/tutorials/tutorial-reversi/) | Le produit vise débutants et experts en solo, et le guide de réalisation de BGA sépare l’animation des pièces et la mise à jour des scores. | Rendre le résultat de chaque action lisible avant le tour suivant : contraste bref sur le départ et l’arrivée, effet distinct quand une dépouille apparaît ou est prise, son optionnel, mouvement réduit respecté. Priorité à la compréhension, pas au spectacle. |
+
+**Pour favoriser la revanche :** dans l’écran de fin existant, expliquer la condition de victoire qui s’est effectivement déclenchée et offrir « Rejouer » avec la même configuration, sans repasser par tous les réglages. C’est une recommandation pour IN-SECT, pas une fonctionnalité attribuée aux jeux comparés.
+
+**Validation à mener :** observer le temps jusqu’au premier coup légal sans aide, les tentatives de coups impossibles et la capacité à expliquer une prise ou la fin de partie. Puis laisser le joueur choisir s’il veut rejouer, sans lui demander d’abord s’il a aimé. Les tests navigateur vérifient le parcours ; seules des parties humaines diront si la prise en main et l’envie de rejouer progressent.

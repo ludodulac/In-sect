@@ -1,0 +1,440 @@
+{
+  "base": "c5ee2ac851b230300f9f8c2a66a89b4df1ac8a0a",
+  "scope": "original rules, browser runtime, 2 colonies, SP off, 96-ply cap; virtual clock step 16ms, not a mobile benchmark",
+  "totals": {
+    "before": {
+      "outcomes": {
+        "expert": 13,
+        "tactical": 11,
+        "capped": 0,
+        "blocked": 0,
+        "no-survivor": 0
+      },
+      "plies": 659,
+      "captures": 164,
+      "extraTurns": 7
+    },
+    "after": {
+      "outcomes": {
+        "expert": 23,
+        "tactical": 0,
+        "capped": 0,
+        "blocked": 0,
+        "no-survivor": 1
+      },
+      "plies": 792,
+      "captures": 241,
+      "extraTurns": 18
+    }
+  },
+  "probes": [
+    {
+      "seed": 66437,
+      "starter": "yellow",
+      "expert": "yellow",
+      "before": {
+        "outcome": "expert",
+        "plies": 14,
+        "extras": 1,
+        "captures": 3
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 31,
+        "extras": 0,
+        "captures": 9
+      }
+    },
+    {
+      "seed": 66437,
+      "starter": "yellow",
+      "expert": "red",
+      "before": {
+        "outcome": "tactical",
+        "plies": 11,
+        "extras": 0,
+        "captures": 4
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 9,
+        "extras": 1,
+        "captures": 3
+      }
+    },
+    {
+      "seed": 66437,
+      "starter": "red",
+      "expert": "yellow",
+      "before": {
+        "outcome": "expert",
+        "plies": 32,
+        "extras": 0,
+        "captures": 8
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 32,
+        "extras": 2,
+        "captures": 13
+      }
+    },
+    {
+      "seed": 66437,
+      "starter": "red",
+      "expert": "red",
+      "before": {
+        "outcome": "expert",
+        "plies": 22,
+        "extras": 1,
+        "captures": 5
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 43,
+        "extras": 0,
+        "captures": 11
+      }
+    },
+    {
+      "seed": 132874,
+      "starter": "yellow",
+      "expert": "yellow",
+      "before": {
+        "outcome": "tactical",
+        "plies": 12,
+        "extras": 0,
+        "captures": 4
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 41,
+        "extras": 0,
+        "captures": 12
+      }
+    },
+    {
+      "seed": 132874,
+      "starter": "yellow",
+      "expert": "red",
+      "before": {
+        "outcome": "expert",
+        "plies": 16,
+        "extras": 0,
+        "captures": 6
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 28,
+        "extras": 0,
+        "captures": 8
+      }
+    },
+    {
+      "seed": 132874,
+      "starter": "red",
+      "expert": "yellow",
+      "before": {
+        "outcome": "expert",
+        "plies": 26,
+        "extras": 0,
+        "captures": 9
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 38,
+        "extras": 0,
+        "captures": 12
+      }
+    },
+    {
+      "seed": 132874,
+      "starter": "red",
+      "expert": "red",
+      "before": {
+        "outcome": "expert",
+        "plies": 15,
+        "extras": 2,
+        "captures": 5
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 33,
+        "extras": 0,
+        "captures": 11
+      }
+    },
+    {
+      "seed": 199311,
+      "starter": "yellow",
+      "expert": "yellow",
+      "before": {
+        "outcome": "tactical",
+        "plies": 22,
+        "extras": 0,
+        "captures": 6
+      },
+      "after": {
+        "outcome": "no-survivor",
+        "plies": 55,
+        "extras": 2,
+        "captures": 15
+      }
+    },
+    {
+      "seed": 199311,
+      "starter": "yellow",
+      "expert": "red",
+      "before": {
+        "outcome": "expert",
+        "plies": 30,
+        "extras": 0,
+        "captures": 6
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 52,
+        "extras": 0,
+        "captures": 11
+      }
+    },
+    {
+      "seed": 199311,
+      "starter": "red",
+      "expert": "yellow",
+      "before": {
+        "outcome": "tactical",
+        "plies": 11,
+        "extras": 0,
+        "captures": 3
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 20,
+        "extras": 2,
+        "captures": 8
+      }
+    },
+    {
+      "seed": 199311,
+      "starter": "red",
+      "expert": "red",
+      "before": {
+        "outcome": "tactical",
+        "plies": 26,
+        "extras": 0,
+        "captures": 4
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 23,
+        "extras": 0,
+        "captures": 10
+      }
+    },
+    {
+      "seed": 265748,
+      "starter": "yellow",
+      "expert": "yellow",
+      "before": {
+        "outcome": "tactical",
+        "plies": 30,
+        "extras": 0,
+        "captures": 8
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 27,
+        "extras": 0,
+        "captures": 10
+      }
+    },
+    {
+      "seed": 265748,
+      "starter": "yellow",
+      "expert": "red",
+      "before": {
+        "outcome": "expert",
+        "plies": 48,
+        "extras": 0,
+        "captures": 11
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 32,
+        "extras": 0,
+        "captures": 13
+      }
+    },
+    {
+      "seed": 265748,
+      "starter": "red",
+      "expert": "yellow",
+      "before": {
+        "outcome": "tactical",
+        "plies": 13,
+        "extras": 0,
+        "captures": 3
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 39,
+        "extras": 1,
+        "captures": 13
+      }
+    },
+    {
+      "seed": 265748,
+      "starter": "red",
+      "expert": "red",
+      "before": {
+        "outcome": "expert",
+        "plies": 14,
+        "extras": 1,
+        "captures": 3
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 55,
+        "extras": 0,
+        "captures": 13
+      }
+    },
+    {
+      "seed": 332185,
+      "starter": "yellow",
+      "expert": "yellow",
+      "before": {
+        "outcome": "expert",
+        "plies": 33,
+        "extras": 0,
+        "captures": 9
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 29,
+        "extras": 0,
+        "captures": 10
+      }
+    },
+    {
+      "seed": 332185,
+      "starter": "yellow",
+      "expert": "red",
+      "before": {
+        "outcome": "tactical",
+        "plies": 39,
+        "extras": 0,
+        "captures": 8
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 38,
+        "extras": 0,
+        "captures": 10
+      }
+    },
+    {
+      "seed": 332185,
+      "starter": "red",
+      "expert": "yellow",
+      "before": {
+        "outcome": "tactical",
+        "plies": 23,
+        "extras": 0,
+        "captures": 3
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 11,
+        "extras": 1,
+        "captures": 4
+      }
+    },
+    {
+      "seed": 332185,
+      "starter": "red",
+      "expert": "red",
+      "before": {
+        "outcome": "tactical",
+        "plies": 45,
+        "extras": 0,
+        "captures": 11
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 8,
+        "extras": 1,
+        "captures": 3
+      }
+    },
+    {
+      "seed": 398622,
+      "starter": "yellow",
+      "expert": "yellow",
+      "before": {
+        "outcome": "expert",
+        "plies": 46,
+        "extras": 1,
+        "captures": 13
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 34,
+        "extras": 1,
+        "captures": 11
+      }
+    },
+    {
+      "seed": 398622,
+      "starter": "yellow",
+      "expert": "red",
+      "before": {
+        "outcome": "expert",
+        "plies": 37,
+        "extras": 1,
+        "captures": 11
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 11,
+        "extras": 1,
+        "captures": 4
+      }
+    },
+    {
+      "seed": 398622,
+      "starter": "red",
+      "expert": "yellow",
+      "before": {
+        "outcome": "expert",
+        "plies": 54,
+        "extras": 0,
+        "captures": 10
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 73,
+        "extras": 3,
+        "captures": 15
+      }
+    },
+    {
+      "seed": 398622,
+      "starter": "red",
+      "expert": "red",
+      "before": {
+        "outcome": "tactical",
+        "plies": 40,
+        "extras": 0,
+        "captures": 11
+      },
+      "after": {
+        "outcome": "expert",
+        "plies": 30,
+        "extras": 3,
+        "captures": 12
+      }
+    }
+  ]
+}
